@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>AFRICA — THE MAP, THE PAST, THE NOW</title>
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Avenir Next","Segoe UI",Verdana,sans-serif; background:linear-gradient(180deg,#f6ecd0,#eedfb8 60%,#e7d3a2); background-attachment:fixed; color:#2b2118; min-height:100vh;}
+  #app{max-width:1080px; margin:0 auto; padding:18px 16px 60px;}
+  h1{font-family:Georgia,"Times New Roman",serif; font-size:32px; letter-spacing:2px; color:#3d5a28; text-align:center;}
+  .sub{text-align:center; color:#7a6a3f; margin-top:6px; font-size:15px; letter-spacing:1px;}
+  .rule{height:2px; background:linear-gradient(90deg,transparent,#c9a94e,transparent); margin:14px 0 16px;}
+
+  .card{background:#fffaee; border:1px solid #cbb37a; border-radius:14px; padding:16px; position:relative;}
+  .btn{background:#4c7034; color:#f8f4e2; border:none; border-radius:9px; padding:9px 16px; cursor:pointer; font-size:14px; font-weight:bold; font-family:inherit;}
+  .btn.ghost{background:#ead9ac; color:#3d5a28; border:1px solid #c9b078;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn:disabled{opacity:.45; cursor:default; filter:none;}
+
+  .tabs{display:flex; gap:8px; justify-content:center; margin:14px 0 10px; flex-wrap:wrap;}
+  .tab{background:#ead9ac; color:#3d5a28; border:1px solid #c9b078; border-radius:9px; padding:9px 14px; cursor:pointer; font-size:14px; font-weight:bold; font-family:inherit;}
+  .tab.on{background:#4c7034; color:#f8f4e2; border-color:#4c7034;}
+  .tab.locked{opacity:.4; cursor:not-allowed;}
+  .tab.fin.on{background:#3d5a28; border-color:#3d5a28;}
+  section.phase{display:none;}
+  section.phase.on{display:block;}
+
+  .statusbar{display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; margin:10px 0;}
+  .prompt{background:#3d5a28; color:#f8f4e2; border-radius:10px; padding:8px 16px; font-size:16px; font-weight:bold; letter-spacing:.5px;}
+  .prompt .target{color:#ffe9a8; font-size:19px;}
+  .score{background:#ead9ac; border:1px solid #c9b078; border-radius:10px; padding:8px 14px; font-size:14px; font-weight:bold; color:#5c1f16;}
+  .feedback{min-height:26px; text-align:center; font-size:15px; font-weight:bold; margin:4px 0;}
+  .feedback.ok{color:#4a7a3a;}
+  .feedback.no{color:#8a2b20;}
+  .shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* ---------- MAP ---------- */
+  #mapwrap{position:relative; width:100%; max-width:940px; margin:0 auto;}
+  #svgmap{display:block; width:100%; height:auto; border:2px solid #a08c5a; border-radius:14px; background:linear-gradient(180deg,#bdd7c7,#a9cbba);}
+  .country{fill:#e7d3a3; stroke:#9b8654; stroke-width:.35; cursor:pointer; transition:fill .2s;}
+  .country:hover{fill:#f7ecc4;}
+  .country.found{fill:#69a04b; stroke:#3d5a28; cursor:default;}
+  .country.dim{fill:#d6c28e;}
+  #mapload{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:linear-gradient(180deg,#bdd7c7,#a9cbba); border:2px solid #a08c5a; border-radius:14px; z-index:5; text-align:center; padding:20px; box-sizing:border-box;}
+  .spin{font-size:34px; animation:spin 1.6s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #pins{position:absolute; inset:0; z-index:4; pointer-events:none;}
+  .pin{position:absolute; transform:translate(-50%,-100%); pointer-events:auto; cursor:pointer; background:#3d5a28; color:#ffe9a8; border:2px solid #ffe9a8; border-radius:50% 50% 50% 4px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:13px; box-shadow:0 2px 6px rgba(0,0,0,.35); transition:transform .15s;}
+  .pin:hover{transform:translate(-50%,-100%) scale(1.25);}
+  .pin.seen{background:#4a7a3a;}
+  .pop{position:absolute; transform:translate(-50%,-108%); background:#fffaee; border:2px solid #c9a94e; border-radius:12px; padding:12px 14px; width:260px; z-index:30; pointer-events:auto; box-shadow:0 8px 20px rgba(43,33,24,.35); font-size:13.5px; line-height:1.45;}
+  .pop b{color:#5c1f16;}
+  .pop .x{position:absolute; top:4px; right:9px; cursor:pointer; color:#8a2b20; font-weight:bold; font-size:16px;}
+  .optrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .opt{background:#ead9ac; border:1px solid #c9b078; color:#2b2118; border-radius:8px; padding:5px 10px; cursor:pointer; font-size:13px; font-weight:bold; font-family:inherit;}
+  .opt:hover{background:#f7ecc4;}
+  .opt.right{background:#69a04b; color:#fff; border-color:#3d5a28;}
+  .opt.wrong{background:#c96a5a; color:#fff; border-color:#8a2b20;}
+  #pinchips{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:10px auto 0; max-width:940px;}
+  .pchip{background:#fffaee; border:1px solid #c9b078; border-radius:8px; padding:5px 10px; font-size:12.5px; cursor:pointer; color:#3d5a28; font-weight:bold;}
+  .pchip:hover{background:#f7ecc4;}
+  .pchip.seen{background:#e2efd9; border-color:#4a7a3a; color:#4a7a3a;}
+
+  /* ---------- PAST ---------- */
+  #deckwrap{max-width:720px; margin:12px auto 0; text-align:center;}
+  .deckcard{background:#fffaee; border:2px solid #c9a94e; border-radius:16px; padding:22px 24px; min-height:150px; display:flex; flex-direction:column; justify-content:center; gap:8px;}
+  .deckcard .nm{font-family:Georgia,serif; font-size:24px; color:#3d5a28;}
+  .deckcard .clue{font-size:15.5px; color:#33271a; line-height:1.5; font-style:italic;}
+  .deckcard .num{font-size:12px; color:#9a8a68; letter-spacing:1px;}
+  .shelves{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px;}
+  .shelf{background:#ead9ac; border:2px dashed #c9a94e; border-radius:12px; padding:14px 8px; cursor:pointer; transition:background .2s;}
+  .shelf:hover{background:#f7ecc4;}
+  .shelf h4{font-family:Georgia,serif; color:#3d5a28; font-size:15px;}
+  .shelf .rng{font-size:11.5px; color:#6d5b3f; margin-top:3px;}
+  .shelf .cnt{font-size:12px; color:#4a7a3a; font-weight:bold; margin-top:5px; min-height:15px;}
+  #pastreveal{display:none;}
+  .storygrid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px auto 0; max-width:1020px;}
+  @media (max-width:920px){.storygrid{grid-template-columns:repeat(2,1fr);}}
+  .story{background:#fffaee; border:1px solid #cbb37a; border-radius:12px; padding:14px; cursor:pointer; position:relative;}
+  .story .nm{font-family:Georgia,serif; font-size:17px; color:#3d5a28; padding-right:44px;}
+  .story .dt{font-size:12.5px; font-weight:bold; color:#a06a1f; margin:2px 0 6px;}
+  .story .more{display:none; font-size:13.5px; line-height:1.55;}
+  .story .more p{margin:0 0 8px;}
+  .story.open .more{display:block;}
+  .story .hint{font-size:11.5px; color:#9a8a68; margin-top:6px;}
+  .story.open .hint{display:none;}
+  .story.open{cursor:default; border-color:#c9a94e; background:#fdf7e0;}
+  .story .wiki{display:inline-block; margin-top:2px; font-size:12.5px; font-weight:bold; color:#4c7034;}
+  .story.seen::after{content:"READ"; position:absolute; top:8px; right:10px; font-size:9.5px; font-weight:bold; color:#4a7a3a; border:1px solid #4a7a3a; border-radius:6px; padding:1px 5px;}
+
+  /* ---------- NOW ---------- */
+  .nowcard{background:#fffaee; border:1px solid #cbb37a; border-radius:12px; padding:14px 16px; margin:10px 0; font-size:16px; line-height:1.9; font-family:Georgia,serif;}
+  .gap{display:inline-block; min-width:110px; text-align:center; background:#faedb6; border:1.5px dashed #c9a94e; border-radius:7px; padding:1px 8px; cursor:pointer; font-family:"Avenir Next",sans-serif; font-size:14.5px; font-weight:bold; color:#3d5a28; vertical-align:1px; margin:0 2px;}
+  .gap:hover{background:#f0dc9a;}
+  .gap.done{background:#e2efd9; border:1.5px solid #4a7a3a; color:#2f5722; cursor:default;}
+  .optbox{display:none; background:#f2e7c6; border:1px solid #cbb37a; border-radius:10px; padding:10px; margin:6px 0 2px;}
+  .optbox.show{display:block;}
+  .optbox .q{font-size:12px; font-weight:bold; letter-spacing:1px; color:#4c7034; margin-bottom:6px;}
+  .optbox .opts{display:flex; gap:8px; flex-wrap:wrap;}
+  .explain{display:none; font-size:13px; color:#4a3a24; background:#e2efd9; border-left:3px solid #4a7a3a; border-radius:0 8px 8px 0; padding:6px 10px; margin:6px 0 2px; font-family:"Avenir Next",sans-serif;}
+  .explain.show{display:block;}
+
+  /* ---------- FINALE ---------- */
+  #phaseFin .card{max-width:640px; margin:16px auto; text-align:center; padding:28px; position:relative; z-index:2; background:#fffaee;}
+  .ftree{position:fixed; z-index:1; transform-origin:50% 100%; transition:transform 2.2s cubic-bezier(.34,1.56,.64,1); pointer-events:none;}
+  #phaseFin h2{font-family:Georgia,serif; color:#3d5a28; font-size:26px;}
+  #tree{font-size:64px; display:inline-block; margin:14px 0; transition:transform 2.2s ease;}
+  .grow{transform:scale(1.7);}
+  .bigfinish{font-family:Georgia,serif; font-size:18px; line-height:1.65; color:#33271a;}
+  .bigfinish b{color:#5c1f16;}
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:99;}
+
+  .note{font-size:12.5px; color:#7a6a3f; text-align:center; margin-top:10px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>🌍 AFRICA</h1>
+  <div class="sub">the map · the past · the now</div>
+  <div class="rule"></div>
+
+  <div class="card" id="intro">
+    <b style="color:#3d5a28;">Three stations, one continent.</b> First you'll get to know the map — find the countries, tap the fact pins. Then you'll meet ten moments from the past and decide where each one belongs. Then the Africa of right now, in sentences you complete yourself. Finish all three and the last card unlocks.
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tabMap">1 · THE MAP</button>
+    <button class="tab locked" id="tabPast">2 · THE PAST</button>
+    <button class="tab locked" id="tabNow">3 · THE NOW</button>
+    <button class="tab fin locked" id="tabFin">✦ THE WOMAN</button>
+  </div>
+
+  <!-- ============ PHASE 1: MAP ============ -->
+  <section class="phase on" id="phaseMap">
+    <div class="statusbar">
+      <div class="prompt" id="mapprompt">Loading the map…</div>
+      <div class="score" id="mapscore">Round –</div>
+    </div>
+    <div class="feedback" id="mapfb"></div>
+    <div id="mapwrap">
+      <svg id="svgmap" viewBox="0 0 90 74" preserveAspectRatio="xMidYMid meet" aria-label="Map of Africa"></svg>
+      <div id="pins"></div>
+      <div id="mapload">
+        <div class="spin">🧭</div>
+        <div style="font-weight:bold;color:#3d5a28;" id="loadmsg">Unfurling the real borders…</div>
+        <div style="font-size:13px;color:#6d5b3f;max-width:420px;">The map downloads once and then lives in this browser. If it can't load, a sketch-mode map appears and everything still works.</div>
+        <button class="btn" id="retrybtn" style="display:none;">Try again</button>
+      </div>
+    </div>
+    <div id="pinchips"></div>
+    <div class="note">Fact pins 📍 are clickable — or use the chips under the map.</div>
+  </section>
+
+  <!-- ============ PHASE 2: PAST ============ -->
+  <section class="phase" id="phasePast">
+    <div class="statusbar"><div class="prompt">When did it happen?</div><div class="score" id="pastscore">Card 1 / 10</div></div>
+    <div class="feedback" id="pastfb">Read the card, then choose the shelf it belongs on.</div>
+    <div id="deckwrap">
+      <div class="deckcard" id="deckcard">
+        <div class="num" id="decknum">CARD 1 OF 10</div>
+        <div class="nm" id="deckname"></div>
+        <div class="clue" id="deckclue"></div>
+      </div>
+      <div class="shelves">
+        <div class="shelf" data-shelf="ancient"><h4>🏛️ ANCIENT</h4><div class="rng">before the year 1000</div><div class="cnt" id="cntA"></div></div>
+        <div class="shelf" data-shelf="medieval"><h4>🏰 MEDIEVAL &amp; EARLY MODERN</h4><div class="rng">1000 – 1900</div><div class="cnt" id="cntM"></div></div>
+        <div class="shelf" data-shelf="recent"><h4>🚀 RECENT</h4><div class="rng">1900 – today</div><div class="cnt" id="cntR"></div></div>
+      </div>
+    </div>
+    <div id="pastreveal">
+      <div class="feedback ok" style="margin-top:16px;">Timeline complete! Tap each card to open its story.</div>
+      <div class="storygrid" id="storygrid"></div>
+      <div style="text-align:center;margin-top:16px;"><button class="btn" id="topnow">Continue to THE NOW →</button></div>
+    </div>
+  </section>
+
+  <!-- ============ PHASE 3: NOW ============ -->
+  <section class="phase" id="phaseNow">
+    <div class="statusbar"><div class="prompt">Africa, right now</div><div class="score" id="nowscore">0 / 7</div></div>
+    <div class="feedback" id="nowfb">Tap the yellow gaps and pick the word that completes each sentence.</div>
+    <div id="nowlist"></div>
+  </section>
+
+  <!-- ============ FINALE ============ -->
+  <section class="phase" id="phaseFin">
+    <div class="card">
+      <h2>THE WOMAN OF THE TREES</h2>
+      <div id="tree">🌱</div>
+      <p class="bigfinish">
+        One woman from <b>Nyeri, in the highlands of Kenya</b>, watched the land around her degrade —
+        rivers dry, soil blow away, women walking further and further for firewood — and decided the
+        answer was deceptively simple: <b>plant trees</b>.<br><br>
+        In 1977 she founded the <b>Green Belt Movement</b>. Women planted, and were paid for every
+        tree that survived. <b>51 million trees</b> later, the movement had changed landscapes,
+        laws — and what people believed African women could do.<br><br>
+        In 2004, <b>Wangari Maathai</b> became the first African woman to win the
+        <b>Nobel Peace Prize</b> — not for planting the most trees, but for showing that
+        <b>caring for the environment and fighting for people are the same fight</b>.
+      </p>
+      <div class="note" style="margin-top:14px;">To the book. 📖</div>
+    </div>
+  </section>
+</div>
+<canvas id="confetti"></canvas>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- tiny audio + confetti helpers ---------- */
+let AC = null;
+function beep(ok){
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [523, 784] : [220, 165];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.frequency.value = f; o.type = ok ? "sine" : "triangle";
+      g.gain.setValueAtTime(0.001, AC.currentTime + i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.12, AC.currentTime + i*0.09 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + i*0.09 + 0.18);
+      o.connect(g); g.connect(AC.destination);
+      o.start(AC.currentTime + i*0.09); o.stop(AC.currentTime + i*0.09 + 0.2);
+    });
+  }catch(e){}
+}
+function confetti(n){
+  const c = $("confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#8a2b20","#b98a2e","#4a7a3a","#f7e9b8","#5c1f16"];
+  const ps = [];
+  for(let i=0;i<(n||140);i++) ps.push({x:Math.random()*c.width, y:-20-Math.random()*c.height*0.5,
+    w:5+Math.random()*6, h:8+Math.random()*8, vy:2+Math.random()*3.5, vx:-1.5+Math.random()*3,
+    a:Math.random()*6.28, va:-0.2+Math.random()*0.4, col:cols[i%cols.length]});
+  const t0 = performance.now();
+  (function tick(t){
+    x.clearRect(0,0,c.width,c.height);
+    let alive = false;
+    for(const p of ps){
+      p.y += p.vy; p.x += p.vx + Math.sin((t||0)/300 + p.a); p.a += p.va;
+      if(p.y < c.height + 30){ alive = true;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.a);
+        x.fillStyle = p.col; x.fillRect(-p.w/2, -p.h/2, p.w, p.h); x.restore(); }
+    }
+    if(alive && performance.now() - t0 < 3200) requestAnimationFrame(tick);
+    else x.clearRect(0,0,c.width,c.height);
+  })(t0);
+}
+
+/* ---------- tab / phase machinery ---------- */
+const progress = {map:false, past:false, now:false};
+function showPhase(p){
+  document.querySelectorAll("section.phase").forEach(s => s.classList.remove("on"));
+  $("phase" + p).classList.add("on");
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("on"));
+  $("tab" + p).classList.add("on");
+  if(p === "Fin"){ setTimeout(() => { $("tree").classList.add("grow"); $("tree").textContent = "🌳"; beep(true); }, 350); growForest(); }
+}
+$("tabMap").onclick = () => showPhase("Map");
+$("tabPast").onclick = () => { if(!$("tabPast").classList.contains("locked")) showPhase("Past"); };
+$("tabNow").onclick  = () => { if(!$("tabNow").classList.contains("locked")) showPhase("Now"); };
+$("tabFin").onclick  = () => { if(!$("tabFin").classList.contains("locked")) showPhase("Fin"); };
+let forestStarted = false;
+function growForest(){
+  if(forestStarted) return; forestStarted = true;
+  const card = document.querySelector("#phaseFin .card");
+  const emo = ["🌲","🌳","🌴","🌳","🌲","🌴"];
+  let i = 0; const N = 26;
+  const timer = setInterval(() => {
+    if(i >= N){ clearInterval(timer); return; }
+    i++;
+    const pad = 20;
+    const box = card.getBoundingClientRect();
+    let x = 0, y = 0, ok = false;
+    for(let t = 0; t < 60 && !ok; t++){
+      x = 30 + Math.random() * (innerWidth - 60);
+      y = 90 + Math.random() * (innerHeight - 120);
+      ok = !(x > box.left - pad && x < box.right + pad && y > box.top - pad && y < box.bottom + pad);
+    }
+    if(!ok) return;
+    const tr = document.createElement("div");
+    tr.className = "ftree";
+    tr.textContent = emo[i % emo.length];
+    const rot = (-14 + Math.random() * 28).toFixed(1);
+    tr.style.left = x + "px"; tr.style.top = y + "px";
+    tr.style.fontSize = (26 + Math.random() * 36).toFixed(0) + "px";
+    tr.style.transform = "translate(-50%,-100%) rotate(" + rot + "deg) scale(0)";
+    document.body.appendChild(tr);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      tr.style.transform = "translate(-50%,-100%) rotate(" + rot + "deg) scale(1)";
+    }));
+  }, 2200);
+}
+function checkUnlock(){
+  if(progress.map){ $("tabPast").classList.remove("locked"); }
+  if(progress.past){ $("tabNow").classList.remove("locked"); }
+  if(progress.map && progress.past && progress.now){
+    $("tabFin").classList.remove("locked");
+    $("tabFin").style.boxShadow = "0 0 0 3px #b98a2e";
+    confetti(160);
+  }
+}
+
+/* ---------- projection: lon/lat -> svg coords (viewBox 90x74) ---------- */
+const px = lon => (lon + 26);
+const py = lat => (38 - lat);
+
+/* ================================================================
+   PHASE 1 — THE MAP
+   ================================================================ */
+const MIRRORS = [
+  "https://cdn.jsdelivr.net/gh/codeforgermany/click_that_hood@main/public/data/africa.geojson",
+  "https://raw.githack.com/codeforgermany/click_that_hood/main/public/data/africa.geojson",
+  "https://cdn.statically.io/gh/codeforgermany/click_that_hood/main/public/data/africa.geojson",
+  "https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/africa.geojson"
+];
+const GAME_COUNTRIES = ["Kenya","Nigeria","Mali","Egypt","Ethiopia","South Africa","Tanzania","Morocco"];
+let countryEls = {};   // name -> svg path
+let centroids = {};    // name -> {x, y}
+let game = {order:[], idx:0, firstTry:0, wrongThis:0, done:false};
+
+function geoPolygons(geom, out){
+  if(!geom) return;
+  if(geom.type === "Polygon") out.push(geom.coordinates);
+  else if(geom.type === "MultiPolygon") geom.coordinates.forEach(p => out.push(p));
+  else if(geom.type === "GeometryCollection") geom.geometries.forEach(g => geoPolygons(g, out));
+}
+function ringPath(ring){
+  return ring.map((pt,i) => (i===0?"M":"L") + px(pt[0]).toFixed(2) + "," + py(pt[1]).toFixed(2)).join("") + "Z";
+}
+function renderGeoJSON(gj){
+  const svg = $("svgmap");
+  svg.innerHTML = "";
+  countryEls = {}; centroids = {};
+  gj.features.forEach(f => {
+    const name = f.properties && f.properties.name; if(!name) return;
+    const polys = []; geoPolygons(f.geometry, polys);
+    let d = "", minX=1e9, maxX=-1e9, minY=1e9, maxY=-1e9;
+    polys.forEach(poly => poly.forEach(ring => ring.forEach(pt => {
+      const x = px(pt[0]), y = py(pt[1]);
+      if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y;
+    })));
+    polys.forEach(poly => poly.forEach(ring => d += ringPath(ring)));
+    const p = document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d", d);
+    p.setAttribute("class","country");
+    p.dataset.name = name;
+    p.addEventListener("click", () => onCountry(name, p));
+    svg.appendChild(p);
+    countryEls[name] = p;
+    centroids[name] = {x:(minX+maxX)/2, y:(minY+maxY)/2};
+  });
+}
+function renderSketchMode(){
+  // rough hand-drawn silhouette so the pins still have a home
+  const svg = $("svgmap");
+  const africa = "-17,15 -16,21 -13,27 -9,32 0,36 10,37 20,33 32,31 35,28 43,11 51,11 51,-1 46,-4 40,-10 35,-20 32,-26 26,-34 18,-33 14,-22 12,-6 9,4 4,6 -4,5 -8,5 -13,8";
+  const mad = "44,-16 50,-13 50,-25 45,-25";
+  [[africa,""],[mad,""]].forEach(([pts]) => {
+    const ptsXY = pts.split(" ").map(s => { const [a,b] = s.split(","); return (Number(a)+26).toFixed(1) + "," + (38-Number(b)).toFixed(1); }).join(" ");
+    const p = document.createElementNS("http://www.w3.org/2000/svg","polygon");
+    p.setAttribute("points", ptsXY);
+    p.setAttribute("class","country");
+    p.style.pointerEvents = "none";
+    p.style.fill = "#e2d0a0";
+    svg.appendChild(p);
+  });
+  $("loadmsg").textContent = "Sketch-mode map (no internet just now)";
+  startPinsOnly();
+}
+async function loadMap(){
+  try{
+    const cached = localStorage.getItem("africa_geojson_v1");
+    if(cached){ renderGeoJSON(JSON.parse(cached)); mapReady(); return; }
+  }catch(e){}
+  for(const u of MIRRORS){
+    try{
+      const r = await fetch(u, {signal: AbortSignal.timeout(8000)});
+      if(r.ok){
+        const j = await r.json();
+        try{ localStorage.setItem("africa_geojson_v1", JSON.stringify(j)); }catch(e){}
+        renderGeoJSON(j); mapReady(); return;
+      }
+    }catch(e){}
+  }
+  renderSketchMode();
+}
+$("retrybtn").onclick = () => { $("retrybtn").style.display = "none"; $("loadmsg").textContent = "Unfurling the real borders…"; loadMap(); };
+
+function mapReady(){
+  $("mapload").style.display = "none";
+  buildPins();
+  game.order = GAME_COUNTRIES.slice().sort(() => Math.random()-0.5);
+  game.idx = 0; game.firstTry = 0;
+  nextRound();
+}
+function nextRound(){
+  if(game.idx >= game.order.length){
+    game.done = true;
+    $("mapprompt").innerHTML = "🎉 Map complete!";
+    $("mapfb").className = "feedback ok";
+    $("mapfb").textContent = "You found " + game.firstTry + " of " + game.order.length + " on the first try. Now tap any fact pins you haven't opened yet.";
+    progress.map = true; checkUnlock();
+    confetti(120); beep(true);
+    return;
+  }
+  game.wrongThis = 0;
+  $("mapprompt").innerHTML = "Find: <span class='target'>" + game.order[game.idx] + "</span>";
+  $("mapscore").textContent = "Round " + (game.idx+1) + " / " + game.order.length + " · first-try: " + game.firstTry;
+  $("mapfb").className = "feedback"; $("mapfb").textContent = "";
+}
+function onCountry(name, el){
+  if(game.done || !game.order.length) return;
+  const target = game.order[game.idx];
+  if(game.done) return;
+  if(name === target){
+    el.classList.add("found");
+    if(game.wrongThis === 0) game.firstTry++;
+    beep(true);
+    $("mapfb").className = "feedback ok";
+    $("mapfb").textContent = name + " — yes! ✓";
+    game.idx++;
+    setTimeout(nextRound, 950);
+  } else {
+    if(el.dataset.found) return;
+    game.wrongThis++;
+    el.classList.add("dim"); setTimeout(() => el.classList.remove("dim"), 700);
+    el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 450);
+    beep(false);
+    const c = centroids[name], t = centroids[target];
+    let hint = "";
+    if(c && t){
+      const ns = t.y < c.y ? "north" : (t.y > c.y ? "south" : "");
+      const ew = t.x > c.x ? "east" : (t.x < c.x ? "west" : "");
+      hint = " — look further " + [ns, ew].filter(Boolean).join("-");
+    }
+    $("mapfb").className = "feedback no";
+    $("mapfb").textContent = "That's " + name + hint + ".";
+  }
+}
+
+/* ---------- fact pins ---------- */
+const PINS = [
+  {icon:"📏", lon:6, lat:23, title:"The Sahara — how big?",
+   body:"QUICK GUESS first: which is bigger — the Sahara, or the USA (all 50 states)?",
+   quiz:{opts:["The Sahara","The USA","Exactly the same"], correct:1,
+         after:"The USA wins only because of Alaska: ~9.8 million km² vs the Sahara's ~9.2 million. But the Sahara alone is <b>bigger than the whole USA without Alaska</b> — and larger than Australia."}},
+  {icon:"🌊", lon:32, lat:24, title:"The Nile",
+   body:"The longest river on Earth (~6,650 km). It flows <b>north</b>, through 11 countries, into the Mediterranean. Ancient Egypt — one of the first great civilizations anywhere — was fed entirely by its floods."},
+  {icon:"💧", lon:13.5, lat:13.5, title:"Lake Chad is disappearing",
+   body:"In the 1960s, Lake Chad was one of the biggest lakes in the world. Since then it has shrunk by roughly <b>90%</b> — water taken for farms plus long droughts. Millions of people and animals depend on it."},
+  {icon:"🦴", lon:35.3, lat:-3, title:"Olduvai Gorge — the cradle of humankind",
+   body:"In this valley in Tanzania, some of the oldest fossils of our genus <i>Homo</i> have been found — including 'Nutcracker Man', ~1.75 million years old. This is why Africa is called the cradle of humankind."},
+  {icon:"➗", lon:37.5, lat:0.2, title:"The equator crosses Africa",
+   body:"The equator runs right through Kenya, Uganda, Congo and more. Standing on it, you're spinning around Earth's centre at about <b>1,670 km/h</b> — and you can't feel a thing."},
+  {icon:"🦎", lon:46.7, lat:-19, title:"Madagascar — a world of its own",
+   body:"After breaking off from India ~88 million years ago, this island evolved in isolation: about <b>90% of its wildlife lives nowhere else</b> — lemurs, chameleons, and most of the world's baobab species, the famous 'upside-down trees' that store water in their trunks. Mainland Africa has just one baobab species, and Australia has one — the rest grow only here."}
+];
+let pinsOpened = 0;
+function startPinsOnly(){
+  $("mapload").style.display = "none";
+  $("mapprompt").textContent = "Sketch mode — explore the pins!";
+  $("mapfb").className = "feedback";
+  $("mapfb").textContent = "Borders need internet once. Tap all 6 fact pins to move on.";
+  buildPins();
+  const retry = document.createElement("button");
+  retry.className = "pchip";
+  retry.textContent = "↻ retry real borders";
+  retry.onclick = () => { retry.textContent = "trying…"; loadMap(); };
+  $("pinchips").appendChild(retry);
+}
+function buildPins(){
+  const layer = $("pins"), chips = $("pinchips");
+  layer.innerHTML = ""; chips.innerHTML = "";
+  PINS.forEach((pin, i) => {
+    const el = document.createElement("div");
+    el.className = "pin"; el.textContent = pin.icon;
+    el.style.left = (px(pin.lon)/90*100) + "%";
+    el.style.top = (py(pin.lat)/74*100) + "%";
+    el.onclick = ev => { ev.stopPropagation(); openPop(i, el); };
+    layer.appendChild(el);
+    const chip = document.createElement("button");
+    chip.className = "pchip"; chip.textContent = pin.icon + " " + pin.title.split("—")[0].trim();
+    chip.onclick = () => openPop(i, el);
+    chips.appendChild(chip);
+    pin._el = el; pin._chip = chip;
+  });
+}
+function openPop(i, pinEl){
+  document.querySelectorAll(".pop").forEach(p => p.remove());
+  const pin = PINS[i];
+  const pop = document.createElement("div");
+  pop.className = "pop";
+  pop.style.left = pinEl.style.left;
+  pop.style.top = "calc(" + pinEl.style.top + " - 4px)";
+  pop.style.transform = "translate(-50%,-100%)";
+  pop.innerHTML = '<span class="x">✕</span><b>' + pin.icon + " " + pin.title + '</b><br>' + pin.body;
+  if(pin.quiz){
+    const row = document.createElement("div"); row.className = "optrow";
+    pin.quiz.opts.forEach((o, k) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = o;
+      b.onclick = () => {
+        if(k === pin.quiz.correct){
+          b.classList.add("right"); beep(true);
+          pop.innerHTML = '<span class="x">✕</span><b>' + pin.icon + " " + pin.title + '</b><br>' + pin.quiz.after;
+          markPin(pin);
+        } else {
+          b.classList.add("wrong"); beep(false);
+        }
+      };
+      row.appendChild(b);
+    });
+    pop.appendChild(row);
+  } else {
+    pin._opened = true;
+    markPin(pin);
+  }
+  pop.querySelector(".x").onclick = () => pop.remove();
+  $("pins").appendChild(pop);
+}
+function markPin(pin){
+  if(!pin._seen){
+    pin._seen = true;
+    pin._el.classList.add("seen"); pin._chip.classList.add("seen");
+    pinsOpened++;
+    if(pinsOpened === PINS.length && !progress.map){
+      if(!game.done && countryEls[game.order[game.idx]]){
+        $("mapfb").className = "feedback ok";
+        $("mapfb").textContent = "All pins opened! Finish the find-the-country rounds to move on.";
+      } else {
+        game.done = true; progress.map = true; checkUnlock();
+        $("mapprompt").textContent = "🎉 Map complete!"; confetti(120); beep(true);
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict";
+
+/* ================================================================
+   PHASE 2 — THE PAST
+   ================================================================ */
+const PAST_CARDS = [
+  {name:"Ancient Egypt", shelf:"ancient", date:"c. 3100 BCE – 30 BCE", wiki:"https://en.wikipedia.org/wiki/Ancient_Egypt",
+   clue:"Pharaohs, pyramids, and writing on the Nile — the ancient civilization every schoolkid knows.",
+   story:"<p>More than 5,000 years ago, one of the world's first great states rose along the Nile. Its pyramids were the tallest human-made structures on Earth until the 1300s, and its hieroglyphic writing means we can still read Egyptian letters, recipes, and prayers today.</p><p>Egypt sat at the crossroads of Africa, Asia, and the Mediterranean, trading gold and grain far up the Nile and across the sea. It was ruled in turn by Nubian, Persian, Greek, and Roman powers — Cleopatra, its last ruler, died in 30 BCE.</p>"},
+  {name:"Kingdom of Aksum", shelf:"ancient", date:"c. 100 – 700 CE", wiki:"https://en.wikipedia.org/wiki/Kingdom_of_Aksum",
+   clue:"An Ethiopian trading empire that minted its own coins and adopted Christianity early.",
+   story:"<p>A trading empire in modern Ethiopia and Eritrea that controlled the Red Sea routes between Rome, Persia, and India. Aksum minted its own gold coins (you need very serious trade for that) and raised giant carved stone towers, up to 24 metres tall — some still stand in Axum today.</p><p>Around 330 CE, King Ezana adopted Christianity, making Aksum one of the first Christian states in the world, before most of Europe. Its descendant, Ethiopia, kept the faith — and was never formally colonized.</p>"},
+  {name:"Mali Empire & Mansa Musa", shelf:"medieval", date:"13th – 16th century", wiki:"https://en.wikipedia.org/wiki/Mali_Empire",
+   clue:"Its emperor may have been the richest person who ever lived — and his spending crashed another country's prices.",
+   story:"<p>Founded around 1235 by Sundiata Keita, Mali taxed the gold-for-salt caravans crossing the Sahara and grew fabulously rich. Its most famous emperor, Mansa Musa, made a pilgrimage to Mecca in 1324 with a caravan of tens of thousands of people and so much gold that spending it depressed gold prices in Cairo for years.</p><p>Mansa Musa also built: his 1324 trip put Mali on the world map — a 1375 European atlas shows him holding a gold coin. In Timbuktu, scholars wrote and traded hundreds of thousands of manuscripts on medicine, mathematics, astronomy, and law. Many survive in family collections today.</p>"},
+  {name:"Kanem-Bornu", shelf:"medieval", date:"c. 900 – 1900", wiki:"https://en.wikipedia.org/wiki/Kanem%E2%80%93Bornu_Empire",
+   clue:"An empire around Lake Chad that rose, fell, and rose again — for close to a thousand years.",
+   story:"<p>One of Africa's longest-lived states — around a thousand years, with interruptions — built around Lake Chad, at its height spanning today's Chad, Nigeria, Niger, and Cameroon. It grew wealthy controlling the desert trade routes, and in 1414 it famously sent a giraffe to the Chinese emperor as a gift.</p><p>Its royal courts were centres of learning, and a sixteenth-century Bornu mapmaker produced beautifully detailed maps of the region. The empire finally collapsed around 1900 under pressure from within and from European expansion moving inland from the coast.</p>"},
+  {name:"Great Zimbabwe", shelf:"medieval", date:"11th – 15th century", wiki:"https://en.wikipedia.org/wiki/Great_Zimbabwe",
+   clue:"A stone city of some 18,000 people, built without any mortar, trading gold to the Indian Ocean coast.",
+   story:"<p>A stone city of up to 18,000 people — bigger than most European cities of its time — built without mortar between roughly 1100 and 1450. Its Great Enclosure wall runs 250 metres and stands 11 metres high, fitted together so precisely it has survived 700 years of earthquakes and seasons.</p><p>Its wealth came from gold traded to the Indian Ocean, where ships linked it to China — Chinese porcelain shards were found in the ruins. When Europeans first saw the city in the 1800s, they refused to believe Africans had built it. Archaeology proved them wrong, and the modern country took its name from the city.</p>"},
+  {name:"Kingdom of Kongo", shelf:"medieval", date:"14th – 19th century", wiki:"https://en.wikipedia.org/wiki/Kingdom_of_Kongo",
+   clue:"A Central African kingdom that voluntarily converted to Christianity and exchanged letters with the Pope.",
+   story:"<p>A large Central African kingdom of several million people, trading copper, ivory, and raffia cloth. Its capital, Mbanza Kongo, was a planned city of stone-and-tile buildings. In 1491 the king voluntarily adopted Christianity, and Kongo's rulers exchanged letters and ambassadors with the Pope and the king of Portugal — as equals.</p><p>The Portuguese alliance curdled as the demand for enslaved workers exploded: over three centuries the slave trade drained whole regions of Kongo's people and fuelled devastating civil wars. Kongo fought back — its most famous fighter, Queen Nzinga, battled the Portuguese for decades — but by the 1800s the kingdom was broken.</p>"},
+  {name:"The Transatlantic Slave Trade", shelf:"medieval", date:"c. 1526 – 1867", wiki:"https://en.wikipedia.org/wiki/Atlantic_slave_trade",
+   clue:"For more than 300 years, people were taken across the ocean in chains.",
+   story:"<p>The largest forced migration in history: over roughly 340 years, about 12.5 million Africans were kidnapped, marched to the coast, and shipped across the Atlantic — most to Brazil and the Caribbean, less than 5 percent to North America. Conditions were so brutal that many died before reaching land.</p><p>Its fingerprints are everywhere in the modern world: the African roots of music, food, language, and culture across the Americas; the racism invented to justify it; and the industries and cities it enriched. Britain banned the trade in 1807 — but the last known slave ship crossed the Atlantic in the 1860s.</p>"},
+  {name:"The Berlin Conference", shelf:"recent", date:"1884 – 85", wiki:"https://en.wikipedia.org/wiki/Berlin_Conference",
+   clue:"European powers sat down in a German city and drew lines across Africa. No Africans were invited.",
+   story:"<p>Fourteen European countries (plus the USA) spent about three months in Berlin dividing Africa — some 10 million square kilometres — drawing borders with rulers on maps. No African was present. King Leopold II of Belgium personally received the Congo as his private property, a 'free state' that was actually a rubber plantation worked through forced labour so murderous it caused an international scandal.</p><p>The new lines cut through ethnic homelands and glued rivals together, storing up a century of conflict. The conference also set the rules for claiming territory, igniting the Scramble for Africa: within twenty years, only Ethiopia and Liberia remained independent.</p>"},
+  {name:"Congo Crisis", shelf:"recent", date:"1960 – 1965", wiki:"https://en.wikipedia.org/wiki/Congo_Crisis",
+   clue:"A brand-new African country's first prime minister was shot — the Cold War's first African proxy war.",
+   story:"<p>The Belgian Congo became independent in June 1960 almost unprepared: barely a dozen Congolese university graduates in a country of 14 million. Within days the army mutinied and the copper-rich province of Katanga declared independence, backed by Belgium. Prime Minister Patrice Lumumba asked the UN for help — and then the Soviet Union, which in Cold War logic made him a target.</p><p>In January 1961 Lumumba was captured and shot; Belgian officers were involved, and his body was dissolved in acid. It became one of the UN's first peacekeeping missions and the Cold War's first African proxy battlefield. In November 1965 the army chief Mobutu seized power — and held it for 32 years.</p>"},
+  {name:"Kenya Becomes Independent", shelf:"recent", date:"1963", wiki:"https://en.wikipedia.org/wiki/Kenya",
+   clue:"After years of the Mau Mau uprising against British rule, the East African colony raised its own flag.",
+   story:"<p>After the Mau Mau uprising made British rule too costly, Kenya raised its own flag on 12 December 1963. Jomo Kenyatta — imprisoned for years by the British as a 'terrorist' — became the first president.</p><p>Independence came with unfinished business: the best farmland stayed with settlers and political elites, and power concentrated in one party. That simmering inequality is exactly the system a young professor named Wangari Maathai would challenge — with seedlings — fifteen years later.</p>"},
+  {name:"Wangari Maathai", shelf:"recent", date:"2004", wiki:"https://en.wikipedia.org/wiki/Wangari_Maathai",
+   clue:"A Kenyan scientist who turned tree-planting into a political force — and won the Nobel Peace Prize for it.",
+   story:"<p>A Kenyan scientist — the first woman in Eastern and Central Africa to earn a PhD — and professor of veterinary anatomy at the University of Nairobi. In 1977 she founded the Green Belt Movement: rural women planted trees and were paid for each one that survived. Tens of millions of trees later, rivers ran again and firewood grew closer to home.</p><p>Planting trees quietly became protest: defending public forests made her an enemy of the regime — beaten at Karura Forest in 1999, jailed more than once. In 2004 she became the first African woman to win the Nobel Peace Prize. The last part of this lesson is her story.</p>"},
+  {name:"The Great Green Wall", shelf:"recent", date:"2007 – today", wiki:"https://en.wikipedia.org/wiki/Great_Green_Wall_(Africa)",
+   clue:"A modern plan to grow an 8,000-km belt of restored land from the Atlantic Ocean to the Red Sea.",
+   story:"<p>Maathai's idea scaled to a continent: in 2007 the African Union launched a plan to restore an 8,000-km belt across the entire Sahel — from Senegal's Atlantic coast to Djibouti's Red Sea coast — holding back the spreading Sahara, rebuilding farmland, and soaking up carbon.</p><p>It is now the world's biggest restoration project: 11 countries, with goals of 100 million hectares restored and 10 million green jobs by 2030. By most counts it is a fifth to a third of the way there, and the money pledged has not all arrived — but hundreds of thousands of people work on it. It is unfinished history that Ming is living through.</p>"}
+];
+const SHELF_LABEL = {ancient:"🏛️ ANCIENT", medieval:"🏰 MEDIEVAL & EARLY MODERN", recent:"🚀 RECENT"};
+let past = {order:[], idx:0, counts:{ancient:0, medieval:0, recent:0}, wrong:0};
+
+function startPast(){
+  past.order = PAST_CARDS.map((c,i) => i).sort(() => Math.random()-0.5);
+  past.idx = 0;
+  showDeckCard();
+}
+function showDeckCard(){
+  const card = PAST_CARDS[past.order[past.idx]];
+  $("decknum").textContent = "CARD " + (past.idx+1) + " OF " + past.order.length;
+  $("deckname").textContent = card.name;
+  $("deckclue").textContent = "“" + card.clue + "”";
+  $("pastscore").textContent = "Card " + (past.idx+1) + " / " + past.order.length;
+  $("deckcard").classList.remove("shake");
+}
+document.querySelectorAll(".shelf").forEach(sh => {
+  sh.addEventListener("click", () => {
+    if($("pastreveal").style.display === "block") return;
+    const card = PAST_CARDS[past.order[past.idx]];
+    const pick = sh.dataset.shelf;
+    if(pick === card.shelf){
+      past.counts[pick]++;
+      $("cntA").textContent = past.counts.ancient ? past.counts.ancient + " placed" : "";
+      $("cntM").textContent = past.counts.medieval ? past.counts.medieval + " placed" : "";
+      $("cntR").textContent = past.counts.recent ? past.counts.recent + " placed" : "";
+      $("pastfb").className = "feedback ok";
+      $("pastfb").textContent = past.wrong === 0 ? "Correct — straight into " + SHELF_LABEL[pick] + "!" : "Yes — it belongs in " + SHELF_LABEL[pick] + ".";
+      beep(true);
+      past.idx++;
+      if(past.idx >= past.order.length){
+        $("deckwrap").style.display = "none";
+        $("pastfb").className = "feedback";
+        $("pastfb").textContent = "";
+        buildReveal();
+        $("pastreveal").style.display = "block";
+        confetti(120);
+      } else {
+        past.wrong = 0;
+        setTimeout(showDeckCard, 850);
+      }
+    } else {
+      past.wrong++;
+      $("deckcard").classList.add("shake"); setTimeout(() => $("deckcard").classList.remove("shake"), 450);
+      beep(false);
+      const order = {ancient:0, medieval:1, recent:2};
+      const dir = order[card.shelf] < order[pick] ? "Earlier than that — a shelf further left." : "Later than that — a shelf further right.";
+      $("pastfb").className = "feedback no";
+      $("pastfb").textContent = dir;
+    }
+  });
+});
+function buildReveal(){
+  const grid = $("storygrid");
+  grid.innerHTML = "";
+  PAST_CARDS.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "story";
+    d.innerHTML = '<div class="nm">' + c.name + '</div>' +
+      '<div class="dt">' + c.date + '</div>' +
+      '<div class="more">' + c.story + '<a class="wiki" href="' + c.wiki + '" target="_blank" rel="noopener">Read more on Wikipedia →</a></div>' +
+      '<div class="hint">tap to open the story</div>';
+    d.onclick = e => {
+      if(e.target.tagName === "A") return;
+      d.classList.toggle("open");
+      if(d.classList.contains("open") && !d.dataset.seen){
+        d.dataset.seen = "1"; d.classList.add("seen"); beep(true);
+        if(grid.querySelectorAll(".story.seen").length === PAST_CARDS.length){
+          $("pastfb").className = "feedback ok";
+          $("pastfb").textContent = "Every story opened — the past is done.";
+          progress.past = true; checkUnlock();
+          confetti(140);
+        }
+      }
+    };
+    grid.appendChild(d);
+  });
+}
+$("topnow").onclick = () => showPhase("Now");
+
+/* ================================================================
+   PHASE 3 — THE NOW
+   ================================================================ */
+const NOW_SENTS = [
+  {parts:["Africa is made of ", null, " independent countries — more than any other continent."],
+   options:["38","48","54","61"], answer:2,
+   explain:"54 recognised countries. Asia is bigger in area and population, but Africa wins the count — its borders were largely drawn at the Berlin Conference, 1884."},
+  {parts:["More than ", null, " living languages are spoken across the continent."],
+   options:["200","800","2,000","5,000"], answer:2,
+   explain:"Over 2,000 languages — about a third of all the languages spoken on Earth, in one continent. Nigeria alone has more than 500."},
+  {parts:["In the 2020s, Africa's population passed ", null, " billion people — and it's still growing faster than any other region."],
+   options:["0.8","1.4","2.2","3.0"], answer:1,
+   explain:"About 1.4 billion people — roughly one in five humans on Earth is African."},
+  {parts:["The median age in Africa is about ", null, " — meaning half of all Africans are younger than that."],
+   options:["15","19","27","35"], answer:1,
+   explain:"Around 19. In Europe and North America the median age is about 40 — Africa is, by far, the youngest continent."},
+  {parts:["Lake Chad, once one of the world's largest lakes, has shrunk by roughly ", null, " since the 1960s."],
+   options:["15%","40%","90%","— it has actually grown"], answer:2,
+   explain:"Around 90%. Water pumped out for irrigation plus long droughts. Millions of people and animals depend on what remains."},
+  {parts:["Nigeria's film industry releases more movies per year than Hollywood. It is called ", null, "."],
+   options:["Nollywood","Bollywood","Nolita","Naijaflix"], answer:0,
+   explain:"Nollywood — one of the biggest film industries on the planet, and almost unknown outside Africa until recently."},
+  {parts:["In Kenya, millions of people send money and pay for things using their ", null, " instead of a bank card — a system called M-Pesa."],
+   options:["mobile phone","gold coins","post office","smart watch"], answer:0,
+   explain:"M-Pesa ('pesa' = money in Swahili) moved banking onto ordinary phones years before the West caught on. A Kenyan invention."}
+];
+let nowDone = 0;
+function buildNow(){
+  const list = $("nowlist");
+  list.innerHTML = "";
+  NOW_SENTS.forEach((s, si) => {
+    const box = document.createElement("div");
+    box.className = "nowcard";
+    const txt = document.createElement("span");
+    txt.innerHTML = s.parts[0];
+    const gap = document.createElement("span");
+    gap.className = "gap"; gap.textContent = "tap me";
+    const tail = document.createElement("span");
+    tail.textContent = s.parts[2];
+    txt.appendChild(gap); txt.appendChild(tail);
+    box.appendChild(txt);
+    const optbox = document.createElement("div");
+    optbox.className = "optbox";
+    optbox.innerHTML = '<div class="q">CHOOSE THE RIGHT COMPLETION</div>';
+    const row = document.createElement("div"); row.className = "opts";
+    s.options.forEach((o, oi) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.textContent = o;
+      b.onclick = () => {
+        if(oi === s.answer){
+          b.classList.add("right");
+          gap.textContent = o; gap.classList.add("done");
+          optbox.classList.remove("show");
+          explain.classList.add("show");
+          beep(true);
+          if(!box.dataset.done){
+            box.dataset.done = "1"; nowDone++;
+            $("nowscore").textContent = nowDone + " / " + NOW_SENTS.length;
+            if(nowDone === NOW_SENTS.length){
+              $("nowfb").className = "feedback ok";
+              $("nowfb").textContent = "All seven sentences complete — Africa of right now, understood.";
+              progress.now = true; checkUnlock();
+              confetti(160);
+            }
+          }
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          beep(false);
+        }
+      };
+      row.appendChild(b);
+    });
+    optbox.appendChild(row);
+    const explain = document.createElement("div");
+    explain.className = "explain";
+    explain.innerHTML = "<b>Why:</b> " + s.explain;
+    box.appendChild(optbox); box.appendChild(explain);
+    gap.onclick = () => {
+      if(gap.classList.contains("done")) return;
+      const was = optbox.classList.contains("show");
+      document.querySelectorAll(".optbox.show").forEach(o => o.classList.remove("show"));
+      if(!was) optbox.classList.add("show");
+    };
+    list.appendChild(box);
+  });
+}
+
+/* ---------- init ---------- */
+buildNow();
+loadMap();
+startPast();
+</script>
+</body>
+</html>
