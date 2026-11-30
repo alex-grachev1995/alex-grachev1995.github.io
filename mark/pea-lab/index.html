@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Pea Lab — Chief Breeder Mark</title>
+<style>
+  :root{
+    --bg:#0d1f14; --panel:#17301f; --panel2:#1d3b27; --ink:#f0fff4;
+    --dim:#9fc3ab; --gold:#ffd166; --red:#ff6b6b; --green:#5ee08a;
+    --pea:#8fd94e; --leaf:#3f9d4c; --line:#356a48;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background:radial-gradient(1200px 800px at 50% -10%, #14301e 0%, var(--bg) 60%);
+    color:var(--ink); overflow:hidden;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  }
+  #app{position:relative; z-index:1; display:flex; flex-direction:column; height:100dvh; max-width:1120px; margin:0 auto; padding:10px 16px 14px;}
+
+  header{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:2px 0 6px;}
+  header h1{font-size:21px; letter-spacing:1px; color:var(--pea); text-shadow:0 0 12px rgba(143,217,78,.35);}
+  header h1 small{display:block; font-size:11.5px; color:var(--dim); letter-spacing:2px; font-weight:400;}
+  .hstats{margin-left:auto; display:flex; align-items:center; gap:16px; font-size:15px;}
+  #peas{font-size:16.5px;}
+  .hbtns{display:flex; gap:8px;}
+  .icon-btn{background:var(--panel2); border:1px solid #2f5a3d; color:var(--ink); border-radius:8px; padding:5px 11px; cursor:pointer; font-size:16px; min-width:36px;}
+  .icon-btn:hover{background:#245137;}
+
+  #progress{display:flex; gap:6px; margin:0 0 6px; flex-wrap:wrap;}
+  .pseg{flex:1; min-width:100px; text-align:center; font-size:11.5px; letter-spacing:.5px; color:var(--dim); padding:4px 2px; border-bottom:3px solid #234a30; transition:.3s; cursor:pointer; border-radius:6px 6px 0 0;}
+  .pseg:hover{color:var(--ink); background:rgba(255,255,255,.05);}
+  .pseg.active{color:var(--gold); border-color:var(--gold);}
+  .pseg.done{color:var(--green); border-color:var(--green);}
+
+  .hidden{display:none !important;}
+
+  #prompt{text-align:center; padding:2px 10px 4px;}
+  #prompt h2{margin:2px 0; font-size:clamp(18px,2.6vw,26px);}
+  #prompt h2 b{color:var(--gold);}
+  #hint{font-size:14.5px; color:var(--dim); margin-top:2px; min-height:19px;}
+
+  #stage{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:14px; padding:12px 6px 6px; overflow-y:auto; min-height:0;}
+
+  /* ---------- generic rows / cards ---------- */
+  .row{display:flex; gap:20px; align-items:center; justify-content:center; flex-wrap:wrap;}
+  .parent{display:flex; flex-direction:column; align-items:center; gap:5px;}
+  .parent .pemoji{font-size:58px; line-height:1; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));}
+  .who{font-size:12.5px; color:var(--dim); letter-spacing:1px; text-align:center;}
+  .cross{font-size:36px; color:var(--dim); font-weight:300;}
+
+  .choices{display:flex; gap:12px; flex-wrap:wrap; justify-content:center;}
+  .acard{
+    min-width:130px; background:linear-gradient(180deg,var(--panel2),#16301f);
+    border:1.5px solid var(--line); border-radius:12px; padding:13px 15px; cursor:pointer;
+    text-align:center; transition:transform .12s, border-color .12s, box-shadow .12s;
+    animation:float 4s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .acard:hover{transform:translateY(-4px) scale(1.04); border-color:var(--pea);}
+  .acard .big{font-size:30px;}
+  .acard .lbl{font-size:15px; margin-top:4px;}
+  .acard .sub{font-size:12px; color:var(--dim); margin-top:2px;}
+  .acard.correct{border-color:var(--green); box-shadow:0 0 0 2.5px var(--green), 0 0 24px rgba(94,224,138,.35);}
+  .acard.wrong{border-color:var(--red); box-shadow:0 0 0 2px var(--red); animation:shake .35s;}
+  .acard.dead{opacity:.35; pointer-events:none;}
+  .acard.picked{border-color:var(--gold); box-shadow:0 0 0 2px var(--gold);}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* ---------- genotype badges ---------- */
+  .geno{display:flex; gap:5px; background:var(--panel2); border:1.5px solid var(--line); border-radius:9px; padding:5px 8px;}
+  .geno span{display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:32px; font-size:19px; font-weight:800; border-radius:6px;}
+  .geno .up, .sqL{background:rgba(255,209,102,.16); color:var(--gold); border:1px solid rgba(255,209,102,.5);}
+  .geno .lo, .sql{background:rgba(255,107,107,.13); color:#ffb3b3; border:1px solid rgba(255,107,107,.4);}
+
+  /* ---------- punnett square ---------- */
+  .sqWrap{display:grid; grid-template-columns:44px repeat(2,88px); grid-template-rows:44px repeat(2,88px); gap:5px; align-items:stretch; justify-content:center;}
+  .axis{display:flex; align-items:center; justify-content:center; font-size:21px; font-weight:800; border-radius:9px;}
+  .cell{
+    background:var(--panel2); border:1.5px dashed #3a7350; border-radius:9px;
+    font-weight:800; cursor:pointer; color:var(--dim);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    transition:border-color .15s, background .15s; font-size:19px;
+  }
+  .cell .cpheno{font-size:20px;}
+  .cell.good{border:1.5px solid var(--green); background:rgba(94,224,138,.1);}
+  .cell.bad{border:1.5px solid var(--red); background:rgba(255,107,107,.1); animation:shake .35s;}
+  .cell.filled{border-style:solid; color:var(--ink);}
+  .cell.locked{cursor:default;}
+
+  /* ---------- the 4x4 dihybrid monster ---------- */
+  .mWrap{display:grid; grid-template-columns:32px repeat(4,68px); grid-template-rows:32px repeat(4,68px); gap:4px; justify-content:center;}
+  .mAxis{display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; letter-spacing:.5px; border-radius:7px; cursor:pointer; transition:.15s;
+    background:rgba(255,209,102,.14); color:var(--gold); border:1.5px solid rgba(255,209,102,.45);}
+  .mAxis.empty{background:var(--panel2); color:var(--dim); border:1.5px dashed #3a7350;}
+  .mAxis.bad{border-color:var(--red) !important; background:rgba(255,107,107,.12) !important; color:#ffb3b3 !important; animation:shake .35s;}
+  .mCell{background:var(--panel2); border:1.5px dashed #3a7350; border-radius:8px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--dim); transition:.15s; font-size:15px;}
+  .mCell.filled{border-style:solid; color:var(--ink);}
+  .mCell.good{border-color:var(--green); background:rgba(94,224,138,.1);}
+  .mCell.bad{border-color:var(--red); background:rgba(255,107,107,.1); animation:shake .35s;}
+  .mGeno{display:grid; grid-template-columns:1fr 1fr; gap:1px;}
+  .mChip{display:inline-flex; align-items:center; justify-content:center; min-width:13px; height:15px; font-size:11px; font-weight:800; border-radius:3px;}
+  .mPhen{font-size:15px; line-height:1;}
+
+  /* ---------- babies ---------- */
+  #babies, .babies{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; min-height:70px;}
+  .baby{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:10px 13px;
+    animation:pop .45s backwards;
+  }
+  @keyframes pop{0%{transform:scale(0) rotate(-14deg); opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .baby .bemoji{font-size:34px;}
+  .baby .bgeno{font-size:13.5px; font-weight:800; letter-spacing:1px; color:var(--dim);}
+  .baby.match{border-color:var(--gold); box-shadow:0 0 18px rgba(255,209,102,.4);}
+
+  .bigbtn{
+    background:linear-gradient(180deg,#3f9d4c,#2f7a3a); color:#fff; border:none; border-radius:12px;
+    font-size:17px; font-weight:700; letter-spacing:1px; padding:13px 32px; cursor:pointer;
+    box-shadow:0 6px 18px rgba(63,157,76,.4); transition:transform .12s;
+  }
+  .bigbtn:hover{transform:scale(1.05);}
+  .bigbtn:disabled{opacity:.45; cursor:default; transform:none;}
+
+  #feedback{width:100%; margin:4px auto 0; min-height:26px; font-size:16.5px; text-align:center; font-weight:600; max-width:760px;}
+  #feedback.good{color:var(--green);}
+  #feedback.bad{color:var(--red);}
+
+  /* ---------- teaching panel (genotype vs phenotype) ---------- */
+  .teach{
+    background:rgba(255,255,255,.04); border:1px solid #2c5a3c; border-radius:14px;
+    padding:12px 16px; max-width:680px; font-size:15.5px; line-height:1.5; text-align:center;
+  }
+  .teach b{color:var(--gold);}
+  .teach .map{display:flex; gap:10px; justify-content:center; align-items:center; margin-top:8px; flex-wrap:wrap;}
+  .pill{background:var(--panel2); border:1.5px solid var(--line); border-radius:999px; padding:4px 12px; font-size:14px; font-weight:700;}
+
+  /* ---------- final exam layout ---------- */
+  #examGrid{display:flex; gap:18px; align-items:flex-start; justify-content:center; flex-wrap:wrap; width:100%;}
+  #examMain{flex:1 1 420px; min-width:300px; display:flex; flex-direction:column; gap:12px; align-items:center;}
+  #examSide{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:6px;}
+  #examSide .sideTitle{font-size:12px; letter-spacing:1.5px; color:var(--dim); text-align:center;}
+  #traitIntro{
+    background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.4); border-radius:10px;
+    padding:8px 16px; font-size:14.5px; text-align:center; max-width:560px;
+  }
+  #traitIntro b{color:var(--gold);}
+  #qtext{font-size:clamp(17px,2.4vw,23px); text-align:center; max-width:600px; line-height:1.4;}
+  #qtext b{color:var(--gold);}
+  #examProgress{font-size:13.5px; letter-spacing:2px; color:var(--dim); text-align:center;}
+  .tinybtn{background:var(--panel2); border:1px solid #2f5a3d; color:var(--dim); border-radius:8px; padding:4px 12px; cursor:pointer; font-size:12px;}
+  .tinybtn:hover{color:var(--ink);}
+
+  /* ---------- beyond ---------- */
+  .storyCard{
+    max-width:620px; background:rgba(255,255,255,.04); border:1px solid #2c5a3c; border-radius:14px;
+    padding:14px 18px; font-size:16px; line-height:1.55; text-align:center;
+  }
+  .storyCard b{color:var(--gold);}
+  .storyCard .em{font-size:40px; display:block; margin-bottom:6px;}
+  #rank{font-size:21px; color:var(--gold); text-align:center; line-height:1.5;}
+  #rank small{display:block; font-size:14.5px; color:var(--dim); margin-top:6px; font-weight:400;}
+
+  .cf{position:absolute; width:9px; height:9px; border-radius:2px; animation:fall 2.6s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2;}}
+  .trophypea{font-size:60px; animation:bounce 1s infinite; display:block;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+</style>
+</head>
+<body>
+<div id="confettiWrap" style="position:fixed; inset:0; z-index:60; pointer-events:none;"></div>
+<div id="app">
+  <header>
+    <h1>🫛 PEA LAB <small>CHIEF BREEDER MARK</small></h1>
+    <div class="hstats">
+      <div id="peas" title="Golden peas">🟡 0</div>
+      <div class="hbtns"><button class="icon-btn" id="soundBtn" title="Sound on/off">🔊</button></div>
+    </div>
+  </header>
+
+  <div id="progress">
+    <div class="pseg" data-l="1">1 · SQUARE SCHOOL</div>
+    <div class="pseg" data-l="2">2 · TARGET BREED</div>
+    <div class="pseg" data-l="3">3 · PREDICT</div>
+    <div class="pseg" data-l="4">4 · MYSTERIES</div>
+    <div class="pseg" data-l="5">5 · FINAL TEST</div>
+    <div class="pseg" data-l="6">★ BEYOND</div>
+  </div>
+
+  <div id="prompt"><h2 id="mission"></h2><div id="hint"></div></div>
+  <div id="stage"><div id="feedback"></div></div>
+</div>
+
+<script>
+/* ============================== AUDIO ============================== */
+let actx=null, soundOn=true;
+function ac(){ if(!actx){ actx=new (window.AudioContext||window.webkitAudioContext)(); } return actx; }
+function tone(f,t0,dur,type='sine',vol=.16){
+  if(!soundOn) return;
+  const c=ac(), o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,c.currentTime+t0);
+  g.gain.linearRampToValueAtTime(vol,c.currentTime+t0+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+.05);
+}
+const sClick=()=>tone(540,0,.07,'triangle',.12);
+const sPop =()=>{ tone(380,0,.08,'triangle'); tone(760,.05,.1,'triangle'); };
+const sGood=()=>{ tone(523,0,.12); tone(659,.1,.12); tone(784,.2,.22); };
+const sBad =()=>{ tone(196,0,.22,'sawtooth',.1); tone(147,.12,.26,'sawtooth',.09); };
+const sLevel=()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.18)); };
+const sWin =()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.22)); };
+document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; if(soundOn) sClick(); };
+
+/* ============================== STATE ============================== */
+let peas=0, mistakes=0;
+const stage=document.getElementById('stage'),
+      mission=document.getElementById('mission'),
+      hint=document.getElementById('hint'),
+      feedback=document.getElementById('feedback'),
+      peasEl=document.getElementById('peas');
+
+function addPeas(n){ peas+=n; peasEl.textContent='🟡 '+peas; }
+function say(msg,cls=''){ feedback.className=cls; feedback.innerHTML=msg; stage.appendChild(feedback); }
+function setMission(m,h=''){ mission.innerHTML=m; hint.innerHTML=h; say(''); }
+function setLevel(n){
+  document.querySelectorAll('.pseg').forEach(s=>{
+    const l=+s.dataset.l;
+    s.classList.toggle('active',l===n); s.classList.toggle('done',l<n);
+  });
+  mistakes=0;
+}
+function clearStage(){ stage.innerHTML=''; }
+function levelUpBtn(nextFn,label='Next ➜'){
+  const old=stage.querySelector('.bigbtn.next'); if(old) old.remove();
+  const btn=document.createElement('button');
+  btn.className='bigbtn next'; btn.textContent=label;
+  btn.onclick=()=>{ sLevel(); nextFn(); };
+  stage.appendChild(btn);
+  return btn;
+}
+
+/* ============================== GENETICS CORE ============================== */
+/* All traits are real traits used in teaching genetics. A few human examples
+   (earlobes, widow's peak, dimples) are the classic SIMPLIFIED school model —
+   real genetics is messier, which is exactly what Level 6 is about. */
+const TRAITS={
+  peaY:{L:'Y', dom:'Yellow seeds', rec:'Green seeds', eD:'🌼', eR:'🫛', org:'pea plant'},
+  peaT:{L:'T', dom:'Tall', rec:'Short', eD:'🌱', eR:'🪴', org:'pea plant'},
+  gpig:{L:'B', dom:'Black fur', rec:'White fur', eD:'🐹', eR:'🐭', org:'guinea pig'},
+  cat: {L:'P', dom:'Extra toes', rec:'Normal toes', eD:'🐾', eR:'🐈', org:'cat'},
+  ear: {L:'E', dom:'Free earlobes', rec:'Attached earlobes', eD:'👂', eR:'👂', org:'human'},
+  dimp:{L:'D', dom:'Dimples', rec:'No dimples', eD:'😊', eR:'🙂', org:'human'},
+};
+function normGeno(g){ // uppercase first
+  return g[0]===g[0].toUpperCase() ? g : g[1]+g[0];
+}
+function isDom(g){ return g[0]===g[0].toUpperCase(); }
+function phenoOf(g,t){ return isDom(g) ? t.dom : t.rec; }
+function emojiOf(g,t){ return isDom(g) ? t.eD : t.eR; }
+function genoHTML(g){
+  const n=normGeno(g);
+  return `<div class="geno">${n.split('').map(ch=>`<span class="${ch===ch.toUpperCase()?'up':'lo'}">${ch}</span>`).join('')}</div>`;
+}
+function crossBabies(mom,dad){
+  return [mom[0]+dad[0], mom[0]+dad[1], mom[1]+dad[0], mom[1]+dad[1]].map(normGeno);
+}
+function showBabies(genotypes,t,cb,matchGeno){
+  const wrap=document.createElement('div'); wrap.className='babies';
+  genotypes.forEach((g,i)=>{
+    const b=document.createElement('div'); b.className='baby'; b.style.animationDelay=(i*.16)+'s';
+    b.innerHTML=`<div class="bemoji">${emojiOf(g,t)}</div><div class="bgeno">${normGeno(g)}</div>`;
+    if(matchGeno && normGeno(g)===matchGeno) b.classList.add('match');
+    wrap.appendChild(b);
+  });
+  stage.appendChild(wrap);
+  setTimeout(()=>{ if(cb) cb(); }, genotypes.length*160+450);
+  return wrap;
+}
+/* Build a punnett square grid element.
+   opts: {t, mom:[a,b], dad:[a,b], fill:'auto'|null, editable:bool, locked:bool} */
+function buildSquare(t,momAlleles,dadAlleles,fillMode,editable){
+  // cell order matches the visual grid: row = dad allele, column = mom allele
+  const correct=[
+    normGeno(dadAlleles[0]+momAlleles[0]), normGeno(dadAlleles[0]+momAlleles[1]),
+    normGeno(dadAlleles[1]+momAlleles[0]), normGeno(dadAlleles[1]+momAlleles[1])
+  ];
+  const wrap=document.createElement('div'); wrap.className='sqWrap';
+  const ax=(ch)=>{ const d=document.createElement('div'); d.className='axis '+(ch===ch.toUpperCase()?'aY sqL':'ay sql'); d.style.cssText='background:'+(ch===ch.toUpperCase()?'rgba(255,209,102,.14);color:var(--gold);border:1.5px solid rgba(255,209,102,.45)':'rgba(255,107,107,.1);color:#ffb3b3;border:1.5px solid rgba(255,107,107,.35)'); d.textContent=ch; return d; };
+  wrap.appendChild(document.createElement('div'));
+  wrap.appendChild(ax(momAlleles[0])); wrap.appendChild(ax(momAlleles[1]));
+  const opts=['','AA','Aa','aA','aa'];
+  const cells=[];
+  for(let r=0;r<2;r++){
+    wrap.appendChild(ax(dadAlleles[r]));
+    for(let c2=0;c2<2;c2++){
+      const cell=document.createElement('div'); cell.className='cell';
+      const idx=r*2+c2;
+      cell.dataset.idx=idx;
+      if(fillMode==='auto'){
+        setTimeout(()=>{ fillCell(cell,correct[idx],t); }, 350*(idx+1));
+        cell.classList.add('locked');
+      } else if(editable){
+        let st=0;
+        cell.innerHTML='?';
+        cell.onclick=()=>{
+          sClick(); st=(st+1)%opts.length;
+          const g=opts[st].replace(/A/g,t.L).replace(/a/g,t.L.toLowerCase());
+          if(st===0){ cell.innerHTML='?'; cell.classList.remove('filled'); cell.dataset.val=''; }
+          else { fillCell(cell,g,t); cell.dataset.val=g; }
+          cell.classList.remove('good','bad');
+        };
+      }
+      cells.push(cell);
+      wrap.appendChild(cell);
+    }
+  }
+  return {wrap,cells,correct};
+}
+function fillCell(cell,g,t){
+  const n=normGeno(g);
+  cell.innerHTML=`<div class="cgeno">${n.split('').map(ch=>`<span class="${ch===ch.toUpperCase()?'up sqL':'lo sql'}" style="min-width:22px;height:27px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;font-size:16px;">${ch}</span>`).join('')}</div><div class="cpheno">${emojiOf(n,t)}</div>`;
+  cell.classList.add('filled');
+}
+
+/* ============================== LEVEL 1 — SQUARE SCHOOL ============================== */
+function level1(){
+  setLevel(1);
+  clearStage();
+  setMission('LEVEL 1 — <b>Square School</b>','How breeders predict babies before they are born. Watch first…');
+  const teach=document.createElement('div');
+  teach.className='teach';
+  teach.innerHTML=`🧬 Every living thing carries <b>two letters</b> for each trait — one letter from MOM, one from DAD.<br>
+    A <b>Punnett square</b> is a breeder's prediction machine: mom's letters go on top, dad's letters on the side, each box inside is one possible baby.`;
+  stage.appendChild(teach);
+  levelUpBtn(l1_example1,'Show me ➜');
+}
+
+function l1_example1(){
+  setLevel(1);
+  const t=TRAITS.peaT;
+  setMission('SQUARE SCHOOL — <b>Worked Example 1</b>','Watch the square fill itself: TALL mom (TT) × SHORT dad (tt)');
+  clearStage();
+  stage.innerHTML=`
+    <div class="row">
+      <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('TT')}<div class="who">MOM · TALL</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">${t.eR}</div>${genoHTML('tt')}<div class="who">DAD · SHORT</div></div>
+    </div>`;
+  const sq=buildSquare(t,['T','T'],['t','t'],'auto');
+  stage.appendChild(sq.wrap);
+  setTimeout(()=>{
+    showBabies(sq.correct,t,()=>{
+      const teach=document.createElement('div');
+      teach.className='teach';
+      teach.innerHTML=`Every box came out <b>Tt</b> — mom can only give <b>T</b>, dad can only give <b>t</b>.<br>And look: <b>Tt is TALL</b>. One big letter is enough.`;
+      stage.appendChild(teach);
+      levelUpBtn(l1_gp,'Next ➜');
+    });
+  }, 350*4+500);
+}
+
+function l1_gp(){
+  setLevel(1);
+  const t=TRAITS.peaY;
+  setMission('SQUARE SCHOOL — <b>The Secret Code</b>','Two different codes can look EXACTLY the same!');
+  clearStage();
+  stage.innerHTML=`
+    <div class="teach" style="max-width:720px;">
+      A plant's <b>code</b> (its letters) is called its <b>genotype</b>.<br>
+      What it actually <b>looks like</b> is called its <b>phenotype</b>.<br>
+      For pea seeds: <b>Y = yellow</b> (big letter wins) · <b>y = green</b> (needs two little letters)
+      <div class="map">
+        <span class="pill">YY → 🌼 yellow</span><span class="pill">Yy → 🌼 yellow</span><span class="pill">yy → 🫛 green</span>
+      </div>
+      <div style="margin-top:8px; color:var(--dim); font-size:12.5px;">YY and Yy look the same but are NOT the same code — Yy is hiding a little y!</div>
+    </div>`;
+  levelUpBtn(l1_example2,'Next ➜');
+}
+
+function l1_example2(){
+  setLevel(1);
+  const t=TRAITS.peaY;
+  setMission('SQUARE SCHOOL — <b>Worked Example 2</b>','Two yellow parents that both hide a y: Yy × Yy');
+  clearStage();
+  stage.innerHTML=`
+    <div class="row">
+      <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('Yy')}<div class="who">MOM · YELLOW<br>(hides a y)</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('Yy')}<div class="who">DAD · YELLOW<br>(hides a y)</div></div>
+    </div>`;
+  const sq=buildSquare(t,['Y','y'],['Y','y'],'auto');
+  stage.appendChild(sq.wrap);
+  setTimeout(()=>{
+    showBabies(sq.correct,t,()=>{
+      const teach=document.createElement('div');
+      teach.className='teach';
+      teach.innerHTML=`Three yellow… and one <b>🫛 green</b>! The hidden y met another hidden y.<br>Yellow parents CAN have green babies — if both hide a y.`;
+      stage.appendChild(teach);
+      levelUpBtn(l1_yourturn,'My turn! ➜');
+    });
+  },350*4+500);
+}
+
+function l1_yourturn(){
+  setLevel(1);
+  const t=TRAITS.peaY;
+  setMission('SQUARE SCHOOL — <b>Your Turn!</b>','Fill the square yourself: Yy × yy. Tap a box to cycle YY → Yy → yY → yy → empty.');
+  clearStage();
+  stage.innerHTML=`
+    <div class="row">
+      <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('Yy')}<div class="who">MOM · YELLOW</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">${t.eR}</div>${genoHTML('yy')}<div class="who">DAD · GREEN</div></div>
+    </div>`;
+  const sq=buildSquare(t,['Y','y'],['y','y'],null,true);
+  stage.appendChild(sq.wrap);
+  const btn=document.createElement('button'); btn.className='bigbtn'; btn.textContent='✔ CHECK';
+  stage.appendChild(btn);
+  btn.onclick=()=>{
+    let empty=false, allGood=true;
+    sq.cells.forEach((cell,i)=>{
+      const val=normGeno(cell.dataset.val||'');
+      if(!val){ empty=true; return; }
+      const ok= val===sq.correct[i];
+      cell.classList.toggle('good',ok); cell.classList.toggle('bad',!ok);
+      if(!ok) allGood=false;
+    });
+    if(empty){ sBad(); say('Fill all four boxes first!','bad'); return; }
+    if(allGood){
+      sGood(); addPeas(3);
+      say('Perfect! Yy, Yy, yy, yy — half yellow, half green. You just used Mendel\'s own machine.','good');
+      levelUpBtn(level2,'Next level ➜');
+    } else {
+      mistakes++; sBad();
+      say(mistakes>=2?'Hint: top row — mom gives Y first: Y+y and Y+y. Bottom row — mom gives y: y+y and y+y.':'Some boxes are wrong (marked red). Tap them to change!','bad');
+    }
+  };
+}
+
+/* ============================== LEVEL 2 — TARGET BREED (3 orders) ============================== */
+function level2(){
+  setLevel(2);
+  const orders=[
+    {
+      t:TRAITS.peaY, wantRec:true, g:'yy',
+      brief:'The monastery kitchen needs peas for soup — and they refuse to sort colors. <b>EVERY baby must be GREEN (yy).</b> Choose mom and dad.',
+      rule:`Only <b>yy × yy</b> guarantees all-green babies. A hidden big Y anywhere would spoil the batch.`
+    },
+    {
+      t:TRAITS.gpig, wantRec:false, g:'BB',
+      brief:'A pet shop wants <b>ALL black-furred guinea pig babies</b>. Choose parents so every single baby is black.',
+      rule:`At least one parent must be <b>BB</b> — then no baby can possibly get two little b's. The other parent can be anyone!`
+    },
+    {
+      t:TRAITS.cat, wantRec:false, g:'PP',
+      brief:'A sailor believes extra toes are lucky on ships. She orders kittens where <b>EVERY baby has EXTRA TOES</b>. (True: extra toes is a real dominant trait in cats!) Choose parents.',
+      rule:`Same trick as the guinea pigs: one parent must be <b>PP</b> and every kitten shows the dominant trait.`
+    }
+  ];
+  let oi=0;
+  function renderOrder(){
+    const o=orders[oi];
+    setMission(`LEVEL 2 — <b>Target Breed</b> · Order ${oi+1} of 3`,'Read the order. Choose MOM and DAD, then BREED. The customer checks every baby.');
+    clearStage();
+    const opts=['AA','Aa','aa'].map(s=>s.replace(/A/g,o.t.L).replace(/a/g,o.t.L.toLowerCase()));
+    stage.innerHTML=`
+      <div class="teach" style="max-width:640px;">📦 ${o.brief}<br>
+      <span style="font-size:14px; color:var(--dim);">In this order: <b style="color:var(--gold);">${o.t.L} = ${o.t.dom.toLowerCase()}</b> (big, dominant) · <b style="color:#ffb3b3;">${o.t.L.toLowerCase()} = ${o.t.rec.toLowerCase()}</b> (small, recessive)</span></div>
+      <div class="row">
+        <div class="parent"><div class="pemoji" id="momEmoji">❓</div><div class="who">MOM</div>
+          <div class="choices" style="gap:8px;" id="momOpts">${opts.map(g=>`<div class="acard" style="min-width:70px;padding:8px;" data-g="${g}"><b>${g}</b></div>`).join('')}</div></div>
+        <div class="cross">×</div>
+        <div class="parent"><div class="pemoji" id="dadEmoji">❓</div><div class="who">DAD</div>
+          <div class="choices" style="gap:8px;" id="dadOpts">${opts.map(g=>`<div class="acard" style="min-width:70px;padding:8px;" data-g="${g}"><b>${g}</b></div>`).join('')}</div></div>
+      </div>
+      <div><button class="bigbtn" id="breedBtn" disabled>🧬 BREED!</button></div>`;
+    let mom=null,dad=null;
+    function pick(who,g,btn){
+      sClick();
+      if(who==='mom'){ mom=g; stage.querySelector('#momEmoji').textContent = isDom(g)?o.t.eD:o.t.eR; }
+      else { dad=g; stage.querySelector('#dadEmoji').textContent = isDom(g)?o.t.eD:o.t.eR; }
+      stage.querySelectorAll('#'+who+'Opts .acard').forEach(c=>c.style.borderColor=c.dataset.g===g?'var(--gold)':'var(--line)');
+      if(mom&&dad) stage.querySelector('#breedBtn').disabled=false;
+    }
+    stage.querySelectorAll('#momOpts .acard').forEach(c=>c.onclick=()=>pick('mom',c.dataset.g));
+    stage.querySelectorAll('#dadOpts .acard').forEach(c=>c.onclick=()=>pick('dad',c.dataset.g));
+    stage.querySelector('#breedBtn').onclick=()=>{
+      sPop();
+      const old=stage.querySelector('.babies'); if(old) old.remove();
+      const babies=crossBabies(mom,dad);
+      const okEvery = o.wantRec ? babies.every(b=>!isDom(b)) : babies.every(b=>isDom(b));
+      showBabies(babies,o.t,()=>{
+        if(okEvery){
+          sGood(); addPeas(3);
+          say('Order complete — every baby passes inspection! '+o.rule,'good');
+          oi++;
+          if(oi<orders.length) levelUpBtn(renderOrder,'Next order ➜');
+          else levelUpBtn(level3,'Next level ➜');
+        } else {
+          mistakes++; sBad();
+          const someMatch = o.wantRec ? babies.some(b=>!isDom(b)) : babies.some(b=>isDom(b));
+          say(someMatch
+            ? 'Some babies match the order… but NOT ALL. The customer demands EVERY baby. Which parents leave no room for surprises?'
+            : 'Not a single baby matches the order! Check the letters — what must BOTH parents be able to give?', 'bad');
+        }
+      }, o.wantRec?null:undefined);
+    };
+  }
+  renderOrder();
+}
+
+/* ============================== LEVEL 3 — PREDICT THE BABIES (3 crosses) ============================== */
+function level3(){
+  setLevel(3);
+  const crosses=[
+    {t:TRAITS.peaT, mom:'TT', dad:'tt', correct:'allD',
+     expl:'All Tt — one big T from mom every time. All tall!'},
+    {t:TRAITS.gpig, mom:'Bb', dad:'bb', correct:'half',
+     expl:'Half Bb (black), half bb (white). One-to-one!'},
+    {t:TRAITS.ear, mom:'ee', dad:'ee', correct:'allR',
+     expl:'Both parents can only give e — every child is ee: attached earlobes. Two recessive parents can only have recessive children!'}
+  ];
+  const labels={allD:'All show the BIG-letter trait', allR:'All show the small-letter trait', half:'Half and half'};
+  let ci=0;
+  function renderCross(){
+    const c=crosses[ci], t=c.t;
+    setMission(`LEVEL 3 — <b>Predict the Babies</b> · Cross ${ci+1} of 3`,'Study the parents. Predict BEFORE you breed!');
+    clearStage();
+    stage.innerHTML=`
+      <div class="teach" style="max-width:600px; font-size:12.5px;"><b style="color:var(--gold);">${t.L} = ${t.dom.toLowerCase()}</b> (big, dominant) · <b style="color:#ffb3b3;">${t.L.toLowerCase()} = ${t.rec.toLowerCase()}</b> (small, recessive)</div>
+      <div class="row">
+        <div class="parent"><div class="pemoji">${emojiOf(c.mom,t)}</div>${genoHTML(c.mom)}<div class="who">MOM</div></div>
+        <div class="cross">×</div>
+        <div class="parent"><div class="pemoji">${emojiOf(c.dad,t)}</div>${genoHTML(c.dad)}<div class="who">DAD</div></div>
+      </div>
+      <div class="choices">${shuffle(['allD','allR','half']).map(k=>`<div class="acard" data-k="${k}"><div class="lbl" style="font-size:14px;">${labels[k]}</div></div>`).join('')}</div>`;
+    let answered=false;
+    stage.querySelectorAll('.acard').forEach(card=>{
+      card.onclick=()=>{
+        if(answered) return; sClick();
+        if(card.dataset.k===c.correct){
+          answered=true; card.classList.add('correct'); sGood(); addPeas(2);
+          stage.querySelectorAll('.acard').forEach(x=>{ if(x!==card) x.classList.add('dead'); });
+          say('Right! Now watch it happen:','good');
+          const babies=crossBabies(c.mom,c.dad);
+          showBabies(babies,t,()=>{
+            const teach=document.createElement('div'); teach.className='teach'; teach.innerHTML=c.expl; stage.appendChild(teach);
+            ci++;
+            if(ci<crosses.length) levelUpBtn(renderCross,'Next cross ➜');
+            else levelUpBtn(level4,'Next level ➜');
+          });
+        } else {
+          card.classList.add('wrong'); mistakes++; sBad();
+          say('Breed and see for yourself — or better: work out the four boxes in your head first. What can MOM give? What can DAD give?','bad');
+          setTimeout(()=>card.classList.remove('wrong'),700);
+        }
+      };
+    });
+  }
+  renderCross();
+}
+
+/* ============================== LEVEL 4 — MYSTERIES (3) ============================== */
+function level4(){
+  setLevel(4);
+  let mi=0;
+  function m1(){
+    setLevel(4);
+    const t=TRAITS.peaY;
+    setMission('MYSTERY 1 of 3 — <b>The Magic Ratio</b>','Two Yy yellow plants. Out of every 4 babies, HOW MANY will be yellow?');
+    clearStage();
+    stage.innerHTML=`
+      <div class="row">
+        <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('Yy')}<div class="who">YELLOW MOM</div></div>
+        <div class="cross">×</div>
+        <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('Yy')}<div class="who">YELLOW DAD</div></div>
+      </div>
+      <div class="choices">${[0,1,2,3,4].map(n=>`<div class="acard" style="min-width:70px;" data-n="${n}"><div class="big">${n}</div><div class="sub">yellow of 4</div></div>`).join('')}</div>`;
+    let done=false;
+    stage.querySelectorAll('.acard').forEach(card=>{
+      card.onclick=()=>{
+        if(done) return; sClick();
+        if(+card.dataset.n===3){
+          done=true; card.classList.add('correct'); sGood(); addPeas(2);
+          stage.querySelectorAll('.acard').forEach(x=>{ if(x!==card) x.classList.add('dead'); });
+          say('Exactly!','good');
+          showBabies(['Yy','YY','Yy','yy'],t,()=>{
+            stage.querySelectorAll('.baby')[3].querySelector('.bemoji').textContent=t.eR;
+            const teach=document.createElement('div'); teach.className='teach';
+            teach.innerHTML='Mendel counted <b>thousands</b> of real pea plants: <b>3 yellow : 1 green</b>, every time.<br>A hidden rule of nature — and he was the first human to see it.';
+            stage.appendChild(teach);
+            levelUpBtn(m2,'Mystery 2 ➜');
+          });
+        } else {
+          card.classList.add('wrong'); mistakes++; sBad();
+          say('Count the boxes: YY? Yy? yy? How many contain at least one big Y?','bad');
+          setTimeout(()=>card.classList.remove('wrong'),700);
+        }
+      };
+    });
+  }
+  function m2(){
+    const t=TRAITS.gpig;
+    setMission('MYSTERY 2 of 3 — <b>The Half-and-Half</b>','A black guinea pig (Bb) × a white one (bb). Out of 4 babies, how many will be BLACK?');
+    clearStage();
+    stage.innerHTML=`
+      <div class="row">
+        <div class="parent"><div class="pemoji">${t.eD}</div>${genoHTML('Bb')}<div class="who">BLACK MOM</div></div>
+        <div class="cross">×</div>
+        <div class="parent"><div class="pemoji">${t.eR}</div>${genoHTML('bb')}<div class="who">WHITE DAD</div></div>
+      </div>
+      <div class="choices">${[0,1,2,3,4].map(n=>`<div class="acard" style="min-width:70px;" data-n="${n}"><div class="big">${n}</div><div class="sub">black of 4</div></div>`).join('')}</div>`;
+    let done=false;
+    stage.querySelectorAll('.acard').forEach(card=>{
+      card.onclick=()=>{
+        if(done) return; sClick();
+        if(+card.dataset.n===2){
+          done=true; card.classList.add('correct'); sGood(); addPeas(2);
+          stage.querySelectorAll('.acard').forEach(x=>{ if(x!==card) x.classList.add('dead'); });
+          say('Yes!','good');
+          showBabies(['Bb','bb','Bb','bb'],t,()=>{
+            const teach=document.createElement('div'); teach.className='teach';
+            teach.innerHTML='2 black, 2 white — a <b>1:1 ratio</b>. Dad only gives b; mom gives B or b, 50/50.<br>Breeders use this exact cross to TEST whether a black animal hides a b!';
+            stage.appendChild(teach);
+            levelUpBtn(m3,'Final mystery ➜');
+          });
+        } else {
+          card.classList.add('wrong'); mistakes++; sBad();
+          say('What can mom give? What can dad give? List the four boxes.','bad');
+          setTimeout(()=>card.remove?null:null,0);
+          setTimeout(()=>card.classList.remove('wrong'),700);
+        }
+      };
+    });
+  }
+  function m3(){
+    const t=TRAITS.peaT;
+    setMission('MYSTERY 3 of 3 — <b>The Impossible Baby</b>','Two TALL pea plants have a baby… and it is SHORT! What must both parents\' codes be?');
+    clearStage();
+    stage.innerHTML=`
+      <div class="teach" style="max-width:560px;">🕵️ A short baby MUST be <b>tt</b>. It got a little <b>t</b> from mom… and a little <b>t</b> from dad.<br>But both parents are TALL. So what are they hiding?</div>
+      <div class="choices" style="max-width:700px;">${shuffle(['TT × TT','TT × Tt','Tt × Tt','tt × tt']).map(o=>`<div class="acard" data-k="${o}"><div class="lbl" style="font-size:15px;"><b>${o}</b></div></div>`).join('')}</div>`;
+    let done=false;
+    stage.querySelectorAll('.acard').forEach(card=>{
+      card.onclick=()=>{
+        if(done) return; sClick();
+        if(card.dataset.k==='Tt × Tt'){
+          done=true; card.classList.add('correct'); sGood(); addPeas(3);
+          stage.querySelectorAll('.acard').forEach(x=>{ if(x!==card) x.classList.add('dead'); });
+          say('Case closed, detective!','good');
+          showBabies(['TT','Tt','Tt','tt'],t,()=>{
+            stage.querySelectorAll('.baby')[3].querySelector('.bemoji').textContent=t.eR;
+            const teach=document.createElement('div'); teach.className='teach';
+            teach.innerHTML='Both parents were <b>Tt</b> — tall on the outside, hiding a t on the inside.<br>This is how a trait can <b>skip a generation</b> in YOUR family too.';
+            stage.appendChild(teach);
+            levelUpBtn(level5,'Next level ➜');
+          });
+        } else {
+          card.classList.add('wrong'); mistakes++; sBad();
+          say('Could THOSE parents possibly make a tt baby? Where would the two little t\'s come from?','bad');
+          setTimeout(()=>card.classList.remove('wrong'),700);
+        }
+      };
+    });
+  }
+  m1();
+}
+
+/* ============================== LEVEL 5 — FINAL TEST ============================== */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function buildExam(){
+  const qs=[];
+  const pickTrait=()=>{ const keys=Object.keys(TRAITS); return TRAITS[keys[Math.floor(Math.random()*keys.length)]]; };
+  // Q1 genotype -> phenotype
+  {
+    const t=pickTrait(), L=t.L, l=L.toLowerCase();
+    const g=[L+L,L+l,l+l][Math.floor(Math.random()*3)];
+    const opts=shuffle([t.dom,t.rec,'A mix of both']);
+    qs.push({t, intro:true,
+      html:`One ${t.org}'s code is <b>${g}</b>. ${emojiOf(g,t)}<br>What does it LOOK like?`,
+      opts, answer:t.dom, explain:`${isDom(g)?'At least one big '+L+' — so '+t.dom.toLowerCase()+'.':'Two little letters — only '+t.rec.toLowerCase()+'.'}`});
+  }
+  // Q2 cross prediction
+  {
+    const t=pickTrait(), L=t.L, l=L.toLowerCase();
+    const pairs=[[L+L,l+l],[L+l,L+l],[L+l,l+l],[L+L,L+l],[l+l,l+l]];
+    const pr=pairs[Math.floor(Math.random()*pairs.length)];
+    const babies=crossBabies(pr[0],pr[1]);
+    const allDom=babies.every(isDom), allRec=babies.every(b=>!isDom(b));
+    const correct=allDom?`All ${t.dom.toLowerCase()}`:allRec?`All ${t.rec.toLowerCase()}`:`A mix of both`;
+    qs.push({t, intro:true, axes:{top:pr[0].split(''),side:pr[1].split('')},
+      html:`Cross: <b>${pr[0]}</b> × <b>${pr[1]}</b>.<br>What will the babies be?`,
+      opts:shuffle([`All ${t.dom.toLowerCase()}`,`All ${t.rec.toLowerCase()}`,`A mix of both`]), answer:correct,
+      explain:`The four boxes: ${babies.join(' · ')}.`});
+  }
+  // Q3 odd LOOK out — four different codes, only one LOOKS different
+  {
+    const t=pickTrait(), L=t.L, l=L.toLowerCase();
+    qs.push({t, intro:true,
+      html:`These four ${t.org}s all have different codes — but only ONE of them <b>looks different</b> from the other three. Which one?`,
+      opts:shuffle([L+l,L+L,l+L,l+l]), answer:l+l,
+      explain:`${L+L}, ${L+l} and ${l+L} all show ${t.dom.toLowerCase()} — one big letter wins. Only ${l+l} shows ${t.rec.toLowerCase()}!`});
+  }
+  // Q4 odd one out
+  {
+    const t=pickTrait(), L=t.L, l=L.toLowerCase();
+    const odd=L+l, same=Math.random()<.5?L+L:l+l;
+    qs.push({t, intro:true,
+      html:`Three of these ${t.org}s have the SAME kind of code. One is different. Which one?`,
+      opts:shuffle([odd,same,same,same]), answer:odd,
+      explain:`${odd} has one big and one small letter (heterozygous). The others are matching pairs (homozygous).`});
+  }
+  // Q5 recessive count
+  {
+    const t=pickTrait(), L=t.L, l=L.toLowerCase();
+    qs.push({t, intro:true,
+      html:`Two <b>${L+l}</b> ${t.org}s have 4 babies.<br>How many will show <b>${t.rec.toLowerCase()}</b>?`,
+      opts:shuffle(['0','1','2','4']), answer:'1',
+      explain:`The boxes: ${L+L}, ${L+l}, ${L+l}, ${l+l} — only one is ${l+l}. The 3:1 rule!`});
+  }
+  return shuffle(qs);
+}
+
+/* helper scratch square — never judges, just lets Mark think.
+   axes: optional {top:[a,b], side:[a,b]} to preset the side letters per question */
+function buildHelper(t,axes){
+  axes=axes||{top:[t.L,t.L.toLowerCase()],side:[t.L,t.L.toLowerCase()]};
+  const wrap=document.createElement('div');
+  wrap.innerHTML=`<div class="sideTitle">📝 YOUR SCRATCH SQUARE<br>set it up any way you like</div>`;
+  const sq=buildSquare(t,axes.top,axes.side,null,true);
+  // make axes editable too: cycle uppercase/lowercase
+  sq.wrap.querySelectorAll('.axis').forEach((ax,i)=>{
+    ax.style.cursor='pointer';
+    ax.onclick=()=>{
+      sClick();
+      const cur=ax.textContent;
+      const nxt=cur===cur.toUpperCase()?cur.toLowerCase():cur.toUpperCase();
+      ax.textContent=nxt;
+      const upper=nxt===nxt.toUpperCase();
+      ax.style.background=upper?'rgba(255,209,102,.14)':'rgba(255,107,107,.1)';
+      ax.style.color=upper?'var(--gold)':'#ffb3b3';
+      ax.style.border=upper?'1.5px solid rgba(255,209,102,.45)':'1.5px solid rgba(255,107,107,.35)';
+    };
+  });
+  const clr=document.createElement('button'); clr.className='tinybtn'; clr.textContent='clear';
+  clr.onclick=()=>{ sClick(); sq.cells.forEach(c=>{ c.innerHTML='?'; c.classList.remove('filled','good','bad'); c.dataset.val=''; }); };
+  wrap.appendChild(sq.wrap); wrap.appendChild(clr);
+  return wrap;
+}
+
+function level5(){
+  setLevel(5);
+  clearStage();
+  const exam=buildExam();
+  let qi=0, correctCount=0;
+
+  const grid=document.createElement('div'); grid.id='examGrid';
+  const main=document.createElement('div'); main.id='examMain';
+  const side=document.createElement('div'); side.id='examSide';
+  const dots=document.createElement('div'); dots.id='examProgress';
+  main.appendChild(dots);
+  grid.appendChild(main); grid.appendChild(side);
+  stage.appendChild(grid);
+
+  function renderDots(){
+    dots.textContent='QUESTION '+(qi+1)+' / '+exam.length+'   '+
+      Array.from({length:exam.length},(_,i)=> i<qi?'🟢':(i===qi?'🟡':'⚪')).join(' ');
+  }
+
+  function renderQ(){
+    renderDots();
+    setMission('LEVEL 5 — <b>Final Test: Breed Master</b>','Each question first tells you what its letters mean. The scratch square is yours — it never judges. Only your final answer is checked.');
+    const q=exam[qi];
+    main.querySelectorAll('#traitIntro,#qtext,#qopts,#qfb').forEach(e=>e.remove());
+    side.innerHTML=''; side.appendChild(buildHelper(q.t,q.axes));
+    if(q.intro){
+      const ti=document.createElement('div'); ti.id='traitIntro';
+      ti.innerHTML=`In this question: <b>${q.t.L} = ${q.t.dom.toLowerCase()}</b> (big letter, dominant) · <b style="color:#ffb3b3;">${q.t.L.toLowerCase()} = ${q.t.rec.toLowerCase()}</b> (small letter, recessive)`;
+      main.appendChild(ti);
+    }
+    const qt=document.createElement('div'); qt.id='qtext'; qt.innerHTML=q.html;
+    main.appendChild(qt);
+    const qo=document.createElement('div'); qo.id='qopts'; qo.className='choices';
+    q.opts.forEach(o=>{
+      const c=document.createElement('div'); c.className='acard';
+      c.dataset.o=o;
+      c.innerHTML=`<div class="lbl" style="font-size:15px;">${o}</div>`;
+      c.onclick=()=> finish(o===q.answer, q, c);
+      qo.appendChild(c);
+    });
+    main.appendChild(qo);
+    const qfb=document.createElement('div'); qfb.id='qfb';
+    qfb.style.cssText='min-height:22px;font-size:13.5px;text-align:center;font-weight:600;';
+    main.appendChild(qfb);
+  }
+
+  function finish(good,q,card){
+    main.querySelectorAll('#qopts .acard').forEach(c=>c.style.pointerEvents='none');
+    const qfb=main.querySelector('#qfb');
+    if(good){
+      correctCount++; addPeas(2); sGood();
+      if(card) card.classList.add('correct');
+      qfb.style.color='var(--green)'; qfb.textContent='✔ Correct! '+q.explain;
+    } else {
+      sBad();
+      if(card) card.classList.add('wrong');
+      main.querySelectorAll('#qopts .acard').forEach(c=>{
+        if(c.dataset.o===String(q.answer)) c.classList.add('correct');
+      });
+      qfb.style.color='var(--red)'; qfb.textContent='✖ Not quite. '+q.explain;
+    }
+    setTimeout(()=>{ qi++; if(qi<exam.length) renderQ(); else examResults(); }, 2800);
+  }
+
+  function examResults(){
+    dots.textContent='FINAL RESULT  '+Array.from({length:exam.length},()=>'🟢').join(' ');
+    const rank=correctCount===5?'👑 MASTER BREEDER':correctCount>=4?'🌟 SENIOR BREEDER':correctCount>=3?'🌱 BREEDER IN TRAINING':'🫘 PEA APPRENTICE — run it back!';
+    setMission('FINAL TEST — <b>Complete!</b>','');
+    main.querySelectorAll('#traitIntro,#qtext,#qopts,#qfb').forEach(e=>e.remove());
+    side.innerHTML='';
+    const r=document.createElement('div'); r.id='rank';
+    r.innerHTML=`<span class="trophypea">${correctCount>=4?'🏆':correctCount>=3?'🌟':'🫛'}</span>${correctCount} / 5 correct<br><b>${rank}</b>
+      <small>${correctCount===5?'Flawless. Mendel himself would applaud — and he was a tough audience.'
+        :correctCount>=4?'Strong work — one pea short of perfect.'
+        :correctCount>=3?'You passed! Replay levels 1–4 and retest — the questions change every run.'
+        :'Even Mendel was ignored for 40 years. Run the levels again — the test will be a new one.'}</small>
+      <br><br><button class="bigbtn" id="againBtn">↻ RETAKE TEST</button> <button class="bigbtn" id="beyondBtn" style="background:linear-gradient(180deg,#c9a227,#a8861f);">★ GO BEYOND ➜</button>`;
+    main.appendChild(r);
+    if(correctCount>=3){ sWin(); confetti(); } else { sLevel(); }
+    r.querySelector('#againBtn').onclick=()=>{ sClick(); level5(); };
+    r.querySelector('#beyondBtn').onclick=()=>{ sLevel(); level6(); };
+  }
+
+  renderQ();
+}
+
+/* ============================== LEVEL 6 — BEYOND THE BOOK ============================== */
+function level6(){
+  setLevel(6);
+  clearStage();
+  setMission('★ BEYOND THE BOOK — <b>What Mendel Never Knew</b>','Peas were easy. Real life is wilder. Three stops:');
+  const cards=[
+    {em:'🍀', t:'Mendel got LUCKY', b:'Peas have rare, perfect traits: exactly two flavors (yellow or green), one always wins, and each trait is ONE gene. Nature is usually NOT this tidy — which is why nobody believed his neat numbers at first… and why they turned out to be the doorway to everything.'},
+    {em:'👁️', t:'Eye color is not one letter', b:'Your eye color is written by <b>many genes at once</b> (OCA2 and friends) — that\'s why there are blue-grey-green-hazel-brown eyes and every mix in between. No single E/e pair could ever make that rainbow. Same story for height and skin color: dozens to hundreds of gene variants each.'},
+    {em:'🩸', t:'Sometimes BOTH letters win', b:'Blood type has <b>three</b> letters floating in the population — A, B, and O. A and B are <b>co-dominant</b>: an AB person shows BOTH at once. (That\'s why hospitals care about your type!)'},
+    {em:'🧬', t:'And sometimes the letters BLEND', b:'Cross a red snapdragon with a white one and you don\'t get red OR white — you get <b>pink</b>. Breed two pinks: 1 red, 2 pink, 1 white. Neither letter wins; they mix like paint. Scientists call it <b>incomplete dominance</b>.'}
+  ];
+  let i=0;
+  function showCard(){
+    clearStage();
+    const c=cards[i];
+    const d=document.createElement('div'); d.className='storyCard';
+    d.innerHTML=`<span class="em">${c.em}</span><b>${c.t}</b><br><br>${c.b}`;
+    stage.appendChild(d);
+    const btn=levelUpBtn(()=>{ i++; if(i<cards.length) showCard(); else dihybrid(); }, i<cards.length-1?'Next ➜':'One more surprise ➜');
+  }
+  showCard();
+}
+
+function dihybrid(){
+  setLevel(6);
+  setMission('★ THE 4×4 MONSTER — <b>Two Traits at Once</b>','Real breeders (and Khan Academy) level up: track TWO genes in one square. Build the machine, then answer!');
+  clearStage();
+
+  const grid=document.createElement('div'); grid.id='examGrid';
+  const main=document.createElement('div'); main.id='examMain';
+  const side=document.createElement('div'); side.id='examSide';
+  grid.appendChild(main); grid.appendChild(side);
+  stage.appendChild(grid);
+
+  const teach=document.createElement('div');
+  teach.className='teach'; teach.style.maxWidth='540px';
+  teach.innerHTML=`Mendel also tracked seed <b>shape</b>: <b>R = round</b> (big) · <b>r = wrinkled</b> (small).<br>
+    An <b>RrYy</b> plant hides both recessives — and it can make <b>four different pollen letters</b>: <b>RY · Ry · rY · ry</b>.<br>
+    So the prediction machine grows into a <b>4×4 square — 16 boxes!</b><br>
+    <span style="color:var(--dim); font-size:14px;">YOUR MISSION: tap the grey slots on each side until they show the four letters, fill all 16 boxes, hit CHECK.</span>`;
+  main.appendChild(teach);
+
+  /* ---------- the monster machine ---------- */
+  const GAMS=['RY','Ry','rY','ry'];
+  const GENO_OPTS=['','RRYY','RRYy','RRyy','RrYY','RrYy','Rryy','rrYY','rrYy','rryy'];
+  const normP2=p=>p[0]===p[0].toUpperCase()?p[0]+p[1]:p[1]+p[0];
+  const combine=(g1,g2)=>normP2(g1[0]+g2[0])+normP2(g1[1]+g2[1]);
+  const pEmoji=g=>g[0]==='R'?(g[2]==='Y'?'🟡':'🟢'):(g[2]==='Y'?'🍋':'🥒');
+
+  const mWrap=document.createElement('div'); mWrap.className='mWrap';
+  const topAxes=[], sideAxes=[], mCells=[];
+  const mkAxis=(isTop)=>{
+    const d=document.createElement('div');
+    d.className='mAxis empty'; d.textContent='?'; d.dataset.g='';
+    let st=-1;
+    d.onclick=()=>{
+      sClick(); st=(st+1)%4;
+      d.dataset.g=GAMS[st]; d.textContent=GAMS[st]; d.classList.remove('empty','bad');
+    };
+    (isTop?topAxes:sideAxes).push(d);
+    return d;
+  };
+  mWrap.appendChild(document.createElement('div'));
+  for(let c=0;c<4;c++) mWrap.appendChild(mkAxis(true));
+  const cellHTML=g=>{
+    const chips=[0,1,2,3].map(i=>`<span class="mChip ${g[i]===g[i].toUpperCase()?'up sqL':'lo sql'}">${g[i]}</span>`).join('');
+    return `<div class="mGeno">${chips}</div><div class="mPhen">${pEmoji(g)}</div>`;
+  };
+  for(let r=0;r<4;r++){
+    mWrap.appendChild(mkAxis(false));
+    for(let c=0;c<4;c++){
+      const cell=document.createElement('div');
+      cell.className='mCell'; cell.innerHTML='?'; cell.dataset.val=''; cell.dataset.r=r; cell.dataset.c=c;
+      let st=0;
+      cell.onclick=()=>{
+        sClick(); st=(st+1)%GENO_OPTS.length;
+        const g=GENO_OPTS[st];
+        if(!g){ cell.innerHTML='?'; cell.classList.remove('filled'); cell.dataset.val=''; }
+        else { cell.innerHTML=cellHTML(g); cell.classList.add('filled'); cell.dataset.val=g; }
+        cell.classList.remove('good','bad');
+      };
+      mCells.push(cell);
+      mWrap.appendChild(cell);
+    }
+  }
+  side.innerHTML=`<div class="sideTitle">🧬 THE 4×4 MONSTER<br>two traits · 16 boxes</div>`;
+  side.appendChild(mWrap);
+  const chk=document.createElement('button');
+  chk.className='bigbtn'; chk.style.marginTop='8px'; chk.textContent='✔ CHECK THE MONSTER';
+  side.appendChild(chk);
+
+  let monsterTamed=false;
+  chk.onclick=()=>{
+    const topG=topAxes.map(a=>a.dataset.g), sideG=sideAxes.map(a=>a.dataset.g);
+    const fullSet=g=>g.every(x=>x)&&GAMS.every(x=>g.includes(x));
+    const topOk=fullSet(topG), sideOk=fullSet(sideG);
+    topAxes.forEach(a=>a.classList.toggle('bad',!topOk));
+    sideAxes.forEach(a=>a.classList.toggle('bad',!sideOk));
+    if(!topOk||!sideOk){
+      sBad();
+      say('Each side must show RY · Ry · rY · ry (any order). Tap a grey slot to cycle its letters.','bad');
+      return;
+    }
+    let cellsOk=true;
+    mCells.forEach(cell=>{
+      const exp=combine(sideG[+cell.dataset.r],topG[+cell.dataset.c]);
+      const ok=cell.dataset.val===exp;
+      cell.classList.toggle('good',ok); cell.classList.toggle('bad',!ok);
+      if(!ok) cellsOk=false;
+    });
+    if(cellsOk){
+      monsterTamed=true; sGood(); addPeas(5);
+      say('ALL 16 BOXES CORRECT — you tamed the monster! Count the 🥒… exactly ONE box. So what\'s the chance? ➜','good');
+    } else {
+      sBad();
+      say('Axes are right! Red boxes need fixing — each box = its row letter + its column letter, big letter first in each pair.','bad');
+    }
+  };
+
+  /* the famous question */
+  const q=document.createElement('div');
+  q.style.cssText='font-size:17px; text-align:center;';
+  q.innerHTML=`🫛❓ What is the chance of a <b>wrinkled GREEN</b> pea from RrYy × RrYy?`;
+  main.appendChild(q);
+  const ch=document.createElement('div'); ch.className='choices';
+  let done=false;
+  ['1 in 2','1 in 4','1 in 16','1 in 64'].forEach(o=>{
+    const c=document.createElement('div'); c.className='acard';
+    c.innerHTML=`<div class="lbl" style="font-size:16px;"><b>${o}</b></div>`;
+    c.onclick=()=>{
+      if(done) return; sClick();
+      if(o==='1 in 16'){
+        done=true; c.classList.add('correct'); sGood(); addPeas(3);
+        ch.querySelectorAll('.acard').forEach(x=>{ if(x!==c) x.classList.add('dead'); });
+        say(monsterTamed
+          ? 'Exactly — 1/4 × 1/4 = 1/16, and your own square proved it. The famous 9:3:3:1 in disguise.'
+          : 'Exactly — 1/4 × 1/4 = 1/16. That\'s the famous 9:3:3:1 in disguise.','good');
+        const t2=document.createElement('div'); t2.className='teach';
+        t2.innerHTML='The full square gives <b>9 round yellow : 3 round green : 3 wrinkled yellow : 1 wrinkled green</b> — the most famous ratio in all of genetics.';
+        main.appendChild(t2);
+        levelUpBtn(snapdragon,'One last magic trick ➜');
+      } else {
+        c.classList.add('wrong'); mistakes++; sBad();
+        say('Multiply the two chances: how likely is green? how likely is wrinkled? (Or count the 🥒 in your own square!)','bad');
+        setTimeout(()=>c.classList.remove('wrong'),700);
+      }
+    };
+    ch.appendChild(c);
+  });
+  main.appendChild(ch);
+}
+
+function snapdragon(){
+  setLevel(6);
+  setMission('★ PINK MAGIC — <b>When Letters Blend</b>','Same square — new rule: red + white = PINK. Two pink snapdragons: what will their 4 babies be?');
+  clearStage();
+  stage.innerHTML=`
+    <div class="teach" style="max-width:620px;">Snapdragon flowers: <b>RR = red</b> · <b>RW = pink</b> (blend!) · <b>WW = white</b>.<br>Neither letter wins — they mix like paint.</div>
+    <div class="row">
+      <div class="parent"><div class="pemoji">🌸</div>${genoHTML('RW')}<div class="who">PINK MOM</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">🌸</div>${genoHTML('RW')}<div class="who">PINK DAD</div></div>
+    </div>
+    <div class="choices">${shuffle(['1 red, 2 pink, 1 white','2 red, 2 white','All pink','3 pink, 1 white']).map(o=>`<div class="acard"><div class="lbl" style="font-size:14px;">${o}</div></div>`).join('')}</div>`;
+  let done=false;
+  stage.querySelectorAll('.acard').forEach(card=>{
+    card.onclick=()=>{
+      if(done) return; sClick();
+      if(card.textContent.indexOf('1 red, 2 pink, 1 white')>-1){
+        done=true; card.classList.add('correct'); sGood(); addPeas(3);
+        stage.querySelectorAll('.acard').forEach(x=>{ if(x!==card) x.classList.add('dead'); });
+        say('Yes!','good');
+        const em=['🌺','🌸','🌸','🤍'], g=['RR','RW','RW','WW'];
+        const wrap=showBabies(g,TRAITS.peaY,()=>{
+          stage.querySelectorAll('.baby').forEach((b,i)=>b.querySelector('.bemoji').textContent=em[i]);
+          const t2=document.createElement('div'); t2.className='teach';
+          t2.innerHTML='Your trusty 2×2 square works for blending too — only the LOOKS changed.<br><b>You just did high-school genetics, Chief Breeder.</b>';
+          stage.appendChild(t2);
+          levelUpBtn(finale,'Finish 🏁');
+        });
+      } else {
+        card.classList.add('wrong'); mistakes++; sBad();
+        say('Build the four boxes like always: RR? RW? RW? WW. Now translate each to a color.','bad');
+        setTimeout(()=>card.classList.remove('wrong'),700);
+      }
+    };
+  });
+}
+
+function finale(){
+  setLevel(6);
+  setMission('★ BEYOND COMPLETE','');
+  clearStage();
+  const r=document.createElement('div'); r.id='rank';
+  r.innerHTML=`<span class="trophypea">🏆</span><b>CHIEF BREEDER — FULL CLEAR</b>
+    <small>You predicted babies, filled squares, cracked mysteries, passed (and can retake) the Breed Master test…<br>
+    and then went past the book into 4×4 squares, blending flowers, and the messy truth about eyes.<br><br>
+    Mendel counted peas alone in a garden for 8 years. You did this in one class. 🫛</small>
+    <br><br><button class="bigbtn" id="againBtn">↻ PLAY AGAIN</button>`;
+  stage.appendChild(r);
+  sWin(); confetti();
+  r.querySelector('#againBtn').onclick=()=>{ sClick(); peas=0; addPeas(0); level1(); };
+}
+
+/* ============================== CONFETTI ============================== */
+function confetti(){
+  const wrap=document.getElementById('confettiWrap');
+  const colors=['#ffd166','#8fd94e','#5ee08a','#ff6b6b','#ffffff'];
+  for(let i=0;i<130;i++){
+    const d=document.createElement('div'); d.className='cf';
+    d.style.left=Math.random()*100+'vw';
+    d.style.top=(-10-Math.random()*30)+'px';
+    d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*.9)+'s';
+    d.style.animationDuration=(2+Math.random()*1.6)+'s';
+    wrap.appendChild(d);
+    setTimeout(()=>d.remove(),4600);
+  }
+}
+
+/* ============================== START ============================== */
+/* Tabs are clickable: jump straight to any level (handy for class navigation). */
+const LEVEL_JUMPS={1:level1,2:level2,3:level3,4:level4,5:level5,6:level6};
+document.querySelectorAll('.pseg').forEach(s=>{
+  s.addEventListener('click',()=>{ sClick(); LEVEL_JUMPS[+s.dataset.l](); });
+});
+level1();
+</script>
+</body>
+</html>

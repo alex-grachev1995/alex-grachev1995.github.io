@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>The Admissions Committee — Geneva, 1847</title>
+<style>
+  :root{
+    --paper:#f3ead8;
+    --paper-dark:#e9dcc2;
+    --ink:#2b2118;
+    --ink-soft:#5a4a38;
+    --seal:#8c2f27;
+    --seal-light:#f0d9d5;
+    --ok:#3f6b35;
+    --ok-light:#dde9d5;
+    --gold:#a67c1b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:Georgia,"Times New Roman",serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(166,124,27,.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(140,47,39,.07), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh; padding:30px 20px 70px;
+  }
+  .wrap{max-width:820px; margin:0 auto;}
+
+  .stamp-dept{
+    display:inline-block; font-family:"Avenir Next",system-ui,sans-serif;
+    font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--seal);
+    border:1.5px solid var(--seal); border-radius:3px; padding:6px 16px; margin-bottom:16px;
+    background:rgba(255,255,255,.4); transform:rotate(-1deg);
+  }
+  h1{font-size:clamp(28px,4.6vw,44px); font-weight:700; letter-spacing:.01em; line-height:1.15;}
+  h1 em{color:var(--seal); font-style:italic;}
+  .dateline{margin-top:10px; font-size:15px; color:var(--ink-soft); font-style:italic;}
+  .setting{
+    margin:22px 0; padding:18px 20px; background:rgba(255,255,255,.55);
+    border-left:5px solid var(--gold); border-radius:4px; font-size:16.5px; line-height:1.65;
+  }
+  .setting b{color:var(--seal);}
+
+  .progress{display:flex; align-items:center; gap:10px; margin:22px 0 14px;
+    font-family:"Avenir Next",system-ui,sans-serif; font-size:13px; color:var(--ink-soft);}
+  .pips{display:flex; gap:6px;}
+  .pip{width:12px; height:12px; border-radius:50%; border:1.5px solid var(--ink-soft); opacity:.45;}
+  .pip.done{background:var(--seal); border-color:var(--seal); opacity:1;}
+  .pip.now{background:#fff; border-color:var(--seal); opacity:1; box-shadow:0 0 0 3px rgba(140,47,39,.2);}
+
+  .card{
+    background:#fffdf7; border-radius:10px; padding:26px 26px 24px;
+    box-shadow:0 8px 30px rgba(43,33,24,.14), 0 1px 0 rgba(43,33,24,.08);
+    border:1px solid #d9cbb0; position:relative;
+  }
+  .card::before{
+    content:""; position:absolute; inset:7px; border:1px solid rgba(166,124,27,.35);
+    border-radius:6px; pointer-events:none;
+  }
+  .who{font-family:"Avenir Next",system-ui,sans-serif; font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:10px; font-weight:700;}
+  .argument{font-size:clamp(17px,2.4vw,20px); line-height:1.6; font-style:italic;}
+  .rule{margin-top:14px; font-family:"Avenir Next",system-ui,sans-serif; font-size:14.5px; color:var(--ink-soft);}
+  .rule b{color:var(--ink);}
+
+  .votes{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px;}
+  @media (max-width:520px){.votes{grid-template-columns:1fr;}}
+  .vbtn{
+    font-family:"Avenir Next",system-ui,sans-serif; font-weight:700; font-size:16px;
+    border-radius:10px; padding:14px 12px; cursor:pointer; transition:transform .12s ease, filter .12s;
+    border:2px solid;
+  }
+  .vbtn:hover{transform:translateY(-2px); filter:brightness(1.04);}
+  .vbtn:active{transform:translateY(0);}
+  .v-excuse{background:var(--seal-light); border-color:var(--seal); color:var(--seal);}
+  .v-fair{background:var(--ok-light); border-color:var(--ok); color:var(--ok);}
+
+  .verdict{
+    display:none; margin-top:18px; border-radius:10px; padding:16px 18px; font-size:15.5px; line-height:1.6;
+    animation:fadeup .3s ease;
+  }
+  .verdict.show{display:block;}
+  .verdict.excuse{background:var(--seal-light); border:1.5px solid var(--seal);}
+  .verdict.fair{background:var(--ok-light); border:1.5px solid var(--ok);}
+  .verdict.twist{background:#fdf3d7; border:1.5px solid var(--gold);}
+  .verdict h4{font-family:"Avenir Next",system-ui,sans-serif; font-size:13px; letter-spacing:.14em;
+    text-transform:uppercase; margin-bottom:6px;}
+  .verdict.excuse h4{color:var(--seal);} .verdict.fair h4{color:var(--ok);} .verdict.twist h4{color:var(--gold);}
+  @keyframes fadeup{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  .next{
+    display:none; margin-top:16px; width:100%; border:none; cursor:pointer;
+    font-family:"Avenir Next",system-ui,sans-serif; font-weight:700; font-size:15.5px;
+    background:var(--ink); color:#f3ead8; border-radius:10px; padding:13px; transition:filter .12s;
+  }
+  .next:hover{filter:brightness(1.3);}
+  .next.show{display:block;}
+
+  /* ---------- final vote ---------- */
+  .finalvote{display:none; text-align:center; padding:10px 0 4px;}
+  .finalvote.show{display:block; animation:fadeup .4s ease;}
+  .finalvote h2{font-size:clamp(22px,3.4vw,30px); margin:14px 0 6px;}
+  .finalvote p{color:var(--ink-soft); font-size:15.5px; margin-bottom:20px;}
+  .finalvote .votes{max-width:480px; margin:0 auto;}
+  .v-admit{background:var(--seal-light); border-color:var(--seal); color:var(--seal); font-size:19px;}
+  .v-reject{background:#e3ddd2; border-color:#7a6c58; color:#5a4a38; font-size:19px;}
+
+  /* ---------- reveal ---------- */
+  .reveal{display:none; margin-top:26px;}
+  .reveal.show{display:block; animation:fadeup .5s ease;}
+  .reveal h2{font-size:clamp(24px,3.6vw,34px); color:var(--seal); margin-bottom:12px;}
+  .reveal .story{font-size:16.5px; line-height:1.7;}
+  .reveal .story p{margin-bottom:12px;}
+  .reveal .punch{
+    background:rgba(255,255,255,.6); border-left:5px solid var(--seal); border-radius:4px;
+    padding:14px 16px; margin:14px 0;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;}
+  .chip{
+    font-family:"Avenir Next",system-ui,sans-serif; font-size:13px; font-weight:600;
+    background:#fffdf7; border:1.5px solid var(--gold); color:var(--gold);
+    border-radius:999px; padding:5px 13px;
+  }
+  .gatekeep{
+    margin-top:18px; background:var(--ink); color:#f3ead8; border-radius:12px; padding:20px 22px;
+  }
+  .gatekeep h3{font-family:"Avenir Next",system-ui,sans-serif; font-size:15px; letter-spacing:.14em;
+    text-transform:uppercase; color:#e9c46a; margin-bottom:8px;}
+  .gatekeep p{font-size:15.5px; line-height:1.65;}
+  .drama{font-size:12.5px; color:var(--ink-soft); margin-top:26px; font-style:italic; line-height:1.6;
+    border-top:1px dashed #c4b394; padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="stamp-dept">🏛️ Geneva Medical College — Office of Admissions</div>
+  <h1>THE ADMISSIONS <em>Committee</em></h1>
+  <div class="dateline">Geneva, New York — the year of our Lord 1847</div>
+
+  <div class="setting">
+    An application has landed on your desk, and the whole college is whispering about it.
+    The candidate's name: <b>ELIZABETH&nbsp;BLACKWELL</b>.<br><br>
+    She has applied to roughly <b>thirty medical schools</b>. Every single one said no — one replied that she ought to apply <b>disguised as a man</b>. No woman has ever been admitted to a medical school in the United States. Not one.<br><br>
+    The committee is divided, and the chairman has given its youngest member — <b>you</b> — the deciding voice. The arguments will now be heard, one at a time.
+  </div>
+
+  <div id="argflow">
+    <div class="progress">
+      <span id="progLabel">Argument 1 of 6</span>
+      <div class="pips" id="pips"></div>
+    </div>
+    <div class="card">
+      <div class="who" id="aWho"></div>
+      <div class="argument" id="aText"></div>
+      <div class="rule">Your job: judge each argument. Is it a <b>genuine, fair point</b> — or an <b>excuse</b> dressed up as one? There is one that is neither. Watch for it.</div>
+      <div class="votes">
+        <button class="vbtn v-excuse" id="bExcuse">🚫 AN EXCUSE</button>
+        <button class="vbtn v-fair" id="bFair">⚖️ A FAIR POINT</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <button class="next" id="bNext">Next argument →</button>
+    </div>
+  </div>
+
+  <div class="finalvote" id="finalvote">
+    <div class="stamp-dept" style="transform:rotate(1deg);">The hearing is over</div>
+    <h2>THE COMMITTEE CALLS FOR THE VOTE</h2>
+    <p>All arguments heard. The name of Elizabeth Blackwell is before you.<br><b>Do you vote to ADMIT — or REJECT?</b></p>
+    <div class="votes">
+      <button class="vbtn v-admit" id="bAdmit">✅ ADMIT HER</button>
+      <button class="vbtn v-reject" id="bReject">❌ REJECT</button>
+    </div>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <h2 id="rHead"></h2>
+    <div class="chips">
+      <span class="chip">~30 rejection letters</span>
+      <span class="chip">1847 · Geneva, NY</span>
+      <span class="chip">150 male students</span>
+      <span class="chip">1 historic vote</span>
+    </div>
+    <div class="story" id="rStory"></div>
+    <div class="gatekeep">
+      <h3>⚖️ One last question for the committee member</h3>
+      <p><b>GATEKEEPING</b> = when the people already inside a club get to decide who is even allowed to knock on the door — and "the door" can be medicine, science, games, sports, clubs, jobs…<br><br>
+      Elizabeth Blackwell didn't wait for the gatekeepers to become kind. She walked through the joke, got the degree, and then <b>built new doors</b> — her own hospital, her own college.<br><br>
+      <b>Where do we still see gatekeeping today? Who is being told "you don't belong here" — and who should walk through anyway?</b></p>
+    </div>
+  </div>
+
+  <div class="drama">
+    Note for the record: this hearing is a dramatization. Want to know what happened next — and who came after her? Read more here: <a href="https://www.aamc.org/news/brief-timeline-women-medicine" style="color:var(--teal-dark);">AAMC — A brief timeline of women in medicine</a>
+  </div>
+</div>
+
+<script>
+const ARGS = [
+  {
+    who:"Mr. Harrow, trustee — against",
+    text:"\u201CThe female mind is simply not built for the study of medicine. The shock of anatomy lectures — the dissection room itself — would damage a woman's delicate health. And her morals.\u201D",
+    type:"excuse",
+    verdict:`In 1847, opinions like this were printed in serious books and called <b>science</b>. Look closely: there is no fact here, no evidence — only a feeling wearing a lab coat. A feeling about what women <i>are</i>, stated as if it were a law of nature.<br><br>Hold that thought. You'll soon see what the woman in question did with the actual, factual parts of medicine.`
+  },
+  {
+    who:"Dr. Prescott, faculty — against",
+    text:"\u201CMark my words: she will marry and abandon the profession within a year. That would waste a seat — a seat that a serious young man, a family's only hope, could be sitting in.\u201D",
+    type:"excuse",
+    verdict:`A neat trick: this argument never mentions her <b>ability</b> — it predicts her <b>future choices</b> and uses that prediction to lock a door today. Notice also: young men married all the time, and nobody ever asked them to justify taking a seat.<br><br>Judge people by what they do — not by a story you've written for them in advance.`
+  },
+  {
+    who:"Mr. Bell, second-year lecturer — against",
+    text:"\u201CHer very presence in the lecture hall would distract the male students from their studies. The disruption alone is reason enough to refuse her.\u201D",
+    type:"excuse",
+    verdict:`\u201CShe's too distracting\u201D has been used to keep people out of schools, jobs, teams and clubs for centuries — and notice whose problem it describes: not hers.<br><br>If a student's concentration collapses because a woman walked into the room… the curriculum for that student may need work.`
+  },
+  {
+    who:"Mrs. Alden, town physician's widow — FOR",
+    text:"\u201CHave you read her file? She emigrated from England with almost nothing, worked as a schoolteacher to pay for her own education, and has now applied to some thirty medical schools — thirty! — without once giving up. Show me the young man in that pile of applications with half her grit.\u201D",
+    type:"fair",
+    verdict:`Now <b>this</b> is an argument — concrete facts about the actual person: work, resilience, evidence of commitment. This is what judging an applicant is supposed to look like.<br><br>Funny how none of the arguments against her mentioned her file, isn't it?`
+  },
+  {
+    who:"Professor Vale, oldest of the committee — the honest one",
+    text:"\u201CI will not insult you with pleasantries. You all know the truth: no hospital in this country will let her train. Patients will turn her away at the door. You would be sending this young woman into a war, and I ask you plainly — is that kind? Is that wise?\u201D",
+    type:"twist",
+    verdict:`Careful — this is the trap card. <b>Everything he says is TRUE.</b> Society in 1847 is stacked against her, and pretending otherwise would be a lie.<br><br>But notice the trick inside the truth: \u201Csociety won't accept her\u201D stays true only as long as every gatekeeper uses it as a reason to keep the gate closed. His facts are real — his conclusion doesn't follow from them.<br><br>The real question isn't <i>is it hard?</i> It's: <b>does someone have to be first anyway?</b>`
+  },
+  {
+    who:"Miss Blackwell's letter, read aloud — FOR",
+    text:"\u201CYou are welcome to test me against any candidate you choose. And I would ask the committee one question in return: name one thing — a single experiment, one fact of anatomy — that a woman cannot learn which a man can.\u201D",
+    type:"fair",
+    verdict:`And there it is. The entire case against her, in six arguments, never once named a thing she could not learn. Because there isn't one.<br><br>Everything else was weather.`
+  }
+];
+
+let idx=0, answered=false;
+const pips=document.getElementById('pips');
+ARGS.forEach(()=>{const p=document.createElement('div');p.className='pip';pips.appendChild(p);});
+
+const aWho=document.getElementById('aWho'), aText=document.getElementById('aText'),
+      verdict=document.getElementById('verdict'), bNext=document.getElementById('bNext'),
+      progLabel=document.getElementById('progLabel');
+
+function showArg(i){
+  answered=false;
+  const a=ARGS[i];
+  aWho.textContent=a.who;
+  aText.textContent=a.text;
+  verdict.className='verdict'; verdict.innerHTML='';
+  bNext.className='next';
+  progLabel.textContent=`Argument ${i+1} of ${ARGS.length}`;
+  [...pips.children].forEach((p,j)=>{p.className='pip'+(j<i?' done':j===i?' now':'');});
+  document.getElementById('bExcuse').disabled=false;
+  document.getElementById('bFair').disabled=false;
+}
+function judge(type){
+  if(answered) return; answered=true;
+  const a=ARGS[idx];
+  document.getElementById('bExcuse').disabled=true;
+  document.getElementById('bFair').disabled=true;
+  let head;
+  if(a.type==='twist'){
+    head = type==='twist' ? 'You spotted the trap card.' : (type==='excuse' ? 'Tempting — but it isn\u2019t just an excuse.' : 'Understandable — but it isn\u2019t a normal fair point either.');
+    verdict.className='verdict twist';
+  } else if(type===a.type){
+    verdict.className = type==='excuse' ? 'verdict excuse' : 'verdict fair';
+    head = type==='excuse' ? '✓ Correct — an excuse.' : '✓ Correct — a fair point.';
+  } else {
+    verdict.className = a.type==='excuse' ? 'verdict excuse' : 'verdict fair';
+    head = a.type==='excuse' ? 'Tricky one — underneath, it\u2019s an excuse.' : 'Actually — this one is a fair point.';
+  }
+  verdict.innerHTML=`<h4>${head}</h4>${a.verdict}`;
+  verdict.classList.add('show');
+  bNext.textContent = idx===ARGS.length-1 ? 'Close the hearing →' : 'Next argument →';
+  bNext.classList.add('show');
+}
+document.getElementById('bExcuse').addEventListener('click',()=>judge('excuse'));
+document.getElementById('bFair').addEventListener('click',()=>judge('fair'));
+bNext.addEventListener('click',()=>{
+  idx++;
+  if(idx>=ARGS.length){
+    document.getElementById('argflow').style.display='none';
+    document.getElementById('finalvote').classList.add('show');
+    document.getElementById('finalvote').scrollIntoView({behavior:'smooth',block:'center'});
+  } else showArg(idx);
+});
+
+document.getElementById('bAdmit').addEventListener('click',()=>finish(true));
+document.getElementById('bReject').addEventListener('click',()=>finish(false));
+
+function finish(admit){
+  document.getElementById('finalvote').style.display='none';
+  document.getElementById('rHead').textContent = admit
+    ? "You voted ADMIT. Here's what history did with that vote:"
+    : "You voted REJECT. Now — what history actually did:";
+  document.getElementById('rStory').innerHTML = `
+    <p>The real faculty of Geneva Medical College couldn't agree either. So they dodged — and handed the decision to the students: <b>150 young men</b>, who assumed the application was a <b>practical joke</b> sent by a rival college. Laughing, they voted <b>yes</b>.</p>
+    <p>The joke was on them. Elizabeth Blackwell accepted the seat — and in January <b>1849</b> she graduated at the <b>very top of her class</b>, becoming the first woman to earn a medical degree in the United States. The degree didn't open the doors she expected: in Paris, a famous hospital would only take her as a trainee midwife, and an infection caught there cost her the sight in one eye.</p>
+    <div class="punch"><b>So she built her own doors.</b> In 1857 she opened the New York Infirmary for Indigent Women and Children — a hospital run by women, because no hospital would hire them — together with her sister <b>Emily Blackwell</b>, also a doctor. In 1868 she founded a <b>medical college for women</b>, so the next Elizabeth wouldn't need a joke to get in. She later became the first woman registered to practise medicine in Britain.</div>
+    <p>One of her students said it best: she didn't just break the gate — she left a map for everyone behind her.</p>`;
+  document.getElementById('reveal').classList.add('show');
+  document.getElementById('reveal').scrollIntoView({behavior:'smooth',block:'start'});
+}
+showArg(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>The X-Ray Board — 12 Cases</title>
+<style>
+  :root{
+    --paper:#f4f1ea;
+    --panel:#ffffff;
+    --ink:#1e2733;
+    --ink-soft:#4a5568;
+    --teal:#0f7d7d;
+    --teal-dark:#0a5c5c;
+    --teal-light:#d9ecec;
+    --gold:#c9a227;
+    --lightbox:#0b0e14;
+    --lightbox-edge:#2a3242;
+    --stamp:#b34724;
+    --ok:#2e7d46;
+    --bad:#b3372a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(15,125,125,.07), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(201,162,39,.08), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:28px 22px 60px;
+  }
+  .wrap{max-width:1240px; margin:0 auto;}
+
+  header{text-align:center; margin-bottom:22px;}
+  .dept{
+    display:inline-block; font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--teal-dark); font-weight:600;
+    border:1.5px solid var(--teal); border-radius:999px; padding:6px 18px;
+    background:var(--teal-light); margin-bottom:14px;
+  }
+  h1{font-size:clamp(30px,5vw,48px); font-weight:800; letter-spacing:-.01em;}
+  h1 .x{color:var(--teal);}
+  .tagline{margin-top:8px; font-size:clamp(15px,2.2vw,19px); color:var(--ink-soft);}
+  .howto{
+    margin:18px auto 0; max-width:680px; background:var(--panel); border-radius:14px;
+    padding:12px 18px; font-size:15px; color:var(--ink-soft);
+    border:1px solid #e3ddcf; box-shadow:0 2px 10px rgba(30,39,51,.05); line-height:1.55;
+  }
+  .howto b{color:var(--teal-dark);}
+
+  .scorebar{position:sticky; top:10px; z-index:40; display:flex; justify-content:center; margin:18px 0 6px;}
+  .score-pill{
+    background:var(--ink); color:#fff; border-radius:999px; padding:8px 22px;
+    font-size:14px; font-weight:600; letter-spacing:.04em; box-shadow:0 4px 14px rgba(30,39,51,.25);
+  }
+  .score-pill b{color:#ffd97a;}
+
+  /* ---------- case grid: 4 x 3 ---------- */
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:18px;}
+  @media (max-width:1020px){ .grid{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:700px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  .case-card{
+    background:var(--panel); border-radius:16px; overflow:hidden; cursor:pointer;
+    border:2px solid transparent; box-shadow:0 3px 12px rgba(30,39,51,.08);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    position:relative; display:flex; flex-direction:column;
+  }
+  .case-card:hover{transform:translateY(-4px); box-shadow:0 10px 24px rgba(30,39,51,.15); border-color:var(--teal);}
+  .case-card.solved{border-color:var(--ok);}
+  .thumb{
+    background:var(--lightbox); aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .thumb .qm{
+    font-size:84px; font-weight:800; color:#3d4554;
+    text-shadow:0 0 30px rgba(140,160,200,.25); user-select:none;
+    animation:breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{opacity:.75; transform:scale(1);} 50%{opacity:1; transform:scale(1.06);}}
+  .thumb img{width:100%; height:100%; object-fit:cover; filter:grayscale(.1) contrast(1.05);}
+  .case-num{
+    position:absolute; top:10px; left:10px; background:rgba(11,14,20,.8); color:#fff;
+    font-size:12px; font-weight:700; letter-spacing:.12em; padding:4px 10px; border-radius:8px;
+    border:1px solid var(--lightbox-edge); z-index:2;
+  }
+  .stamp{
+    position:absolute; top:10px; right:10px; background:var(--ok); color:#fff;
+    font-size:11px; font-weight:800; letter-spacing:.08em; padding:4px 8px; border-radius:6px;
+    transform:rotate(4deg); display:none; z-index:2;
+  }
+  .case-card.solved .stamp{display:block;}
+  .stamp.gold{background:var(--gold); color:#3a2c05;}
+  .case-meta{padding:13px 14px 15px;}
+  .case-name{font-weight:700; font-size:16.5px;}
+  .case-hint{font-size:13px; color:var(--ink-soft); margin-top:3px; line-height:1.4;}
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,14,22,.72); z-index:100;
+    display:none; align-items:center; justify-content:center; padding:20px;
+    backdrop-filter:blur(3px);
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--paper); border-radius:20px; max-width:980px; width:100%;
+    max-height:92vh; overflow-y:auto; padding:26px 26px 30px;
+    box-shadow:0 24px 70px rgba(0,0,0,.5); position:relative;
+  }
+  .close-x{
+    position:absolute; top:14px; right:16px; background:var(--ink); color:#fff; border:none;
+    width:38px; height:38px; border-radius:50%; font-size:18px; cursor:pointer; z-index:5;
+  }
+  .close-x:hover{background:var(--stamp);}
+  .case-title{font-size:clamp(20px,3vw,28px); font-weight:800; margin-bottom:4px; padding-right:44px;}
+  .case-sub{color:var(--ink-soft); font-size:15px; margin-bottom:16px;}
+  .viewer{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:20px; align-items:start;}
+  @media (max-width:780px){ .viewer{grid-template-columns:1fr;} }
+  .lightbox{
+    background:var(--lightbox); border-radius:14px; border:1px solid var(--lightbox-edge);
+    padding:14px; display:flex; align-items:center; justify-content:center; min-height:300px;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.6);
+  }
+  .lightbox img{max-width:100%; max-height:54vh; object-fit:contain;}
+  .imgfail{color:#8a93a3; text-align:center; font-size:14px; padding:30px 16px; line-height:1.6;}
+  .imgfail .big{font-size:40px; display:block; margin-bottom:10px;}
+
+  .ask{
+    background:var(--panel); border-left:5px solid var(--teal); border-radius:10px;
+    padding:13px 16px; font-size:15.5px; line-height:1.5; margin-bottom:12px;
+    box-shadow:0 2px 8px rgba(30,39,51,.06);
+  }
+  .ask .q{display:block; margin-top:5px; font-weight:600; color:var(--teal-dark);}
+
+  .opts{display:flex; flex-direction:column; gap:8px;}
+  .opt{
+    text-align:left; font-family:inherit; font-size:15px; line-height:1.4;
+    background:var(--panel); border:2px solid #d5cfc0; border-radius:10px;
+    padding:11px 14px; cursor:pointer; transition:all .15s ease; color:var(--ink);
+  }
+  .opt:hover:not(:disabled){border-color:var(--teal); transform:translateX(3px);}
+  .opt:disabled{cursor:default;}
+  .opt .key{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:6px; background:var(--teal-light);
+    color:var(--teal-dark); font-weight:800; font-size:12px; margin-right:9px;
+  }
+  .opt.wrong{border-color:var(--bad); background:#f7e3df; color:var(--bad); text-decoration:line-through; opacity:.75; animation:shake .35s ease;}
+  .opt.right{border-color:var(--ok); background:#e0f0e3; color:var(--ok); font-weight:700;}
+  .opt.reveal-right{border-color:var(--ok); background:#e0f0e3; color:var(--ok); font-weight:700;}
+  @keyframes shake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);}}
+
+  .guess-msg{
+    display:none; margin-top:10px; font-size:14.5px; font-weight:600; border-radius:8px; padding:9px 13px;
+  }
+  .guess-msg.show{display:block; animation:pop .3s ease;}
+  .guess-msg.bad{background:#f7e3df; color:var(--bad);}
+  .guess-msg.ok{background:#e0f0e3; color:var(--ok);}
+  .guess-msg.gold{background:#fdf3d0; color:#8a6d10;}
+  @keyframes pop{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-weight:700; border-radius:12px;
+    padding:13px 24px; font-size:16px; transition:transform .12s ease, filter .12s ease; width:100%;
+    margin-top:12px;
+  }
+  .btn:hover{transform:translateY(-2px); filter:brightness(1.06);}
+  .btn-reveal{background:var(--teal); color:#fff; box-shadow:0 4px 14px rgba(15,125,125,.35);}
+  .reveal{
+    display:none; margin-top:14px; background:#fff8e6; border:1.5px solid var(--gold);
+    border-radius:12px; padding:15px 17px; font-size:15px; line-height:1.6;
+  }
+  .reveal.show{display:block; animation:pop .35s ease;}
+  .reveal h3{color:#8a6d10; font-size:15.5px; margin-bottom:6px; letter-spacing:.03em;}
+  .reveal .quote{
+    font-style:italic; color:var(--ink); background:rgba(255,255,255,.7); border-radius:8px;
+    padding:8px 12px; margin:8px 0;
+  }
+  .reveal img.reveal-img{width:100%; border-radius:8px; margin-top:10px; border:1px solid #e0d5ae;}
+
+  /* ---------- finale ---------- */
+  .finale{
+    display:none; text-align:center; margin-top:34px; padding:30px 22px;
+    background:linear-gradient(135deg,#0f7d7d,#0a5c5c); color:#fff; border-radius:20px;
+  }
+  .finale.show{display:block; animation:pop .5s ease;}
+  .finale h2{font-size:clamp(22px,3.4vw,32px); margin-bottom:8px;}
+  .finale p{max-width:640px; margin:0 auto; font-size:16px; line-height:1.6; opacity:.95;}
+
+  /* ---------- confetti + toast ---------- */
+  .confetti-piece{
+    position:fixed; top:-14px; z-index:200; pointer-events:none;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(720deg); opacity:.9;}
+  }
+  .toast{
+    position:fixed; left:50%; top:38%; transform:translate(-50%,-50%) scale(.6);
+    z-index:210; background:linear-gradient(135deg,#ffd97a,#f0a500); color:#3a2c05;
+    font-size:clamp(22px,4vw,34px); font-weight:900; letter-spacing:.03em;
+    padding:18px 34px; border-radius:16px; box-shadow:0 14px 50px rgba(0,0,0,.35);
+    opacity:0; pointer-events:none; transition:all .25s ease; white-space:nowrap;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+
+  footer{max-width:900px; margin:44px auto 0; font-size:12.5px; color:var(--ink-soft); line-height:1.7;
+    border-top:1px solid #ddd5c2; padding-top:14px;}
+  footer a{color:var(--teal-dark);}
+  footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="dept">🏥 St. Ming's Radiology Department</div>
+    <h1>THE <span class="x">X-RAY</span> BOARD</h1>
+    <p class="tagline">Twelve cases from the lightbox — some ordinary, some unbelievable. No medical degree needed, just sharp eyes.</p>
+    <div class="howto"><b>How it works:</b> pick a case → study the image → choose your answer from <b>four options</b> (you get two tries) → <b>REVEAL</b> the story. First-try detectives earn a star. ⭐</div>
+  </header>
+
+  <div class="scorebar"><div class="score-pill">Cracked: <b id="score">0</b> / 12 &nbsp;·&nbsp; ⭐ first-try: <b id="stars">0</b></div></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="finale" id="finale">
+    <h2>👩‍⚕️ Twelve cases, all cracked!</h2>
+    <p>Every image on this board was made the same way: send invisible rays through a body, let dense things (bone, metal) block them, and catch the shadow. One discovery — 8 November 1895 — and doctors could finally <b>look inside a living patient without cutting them open</b>. That is a genuine superpower. Use it wisely, Doctor.</p>
+  </div>
+
+  <footer>
+    <b>Image credits:</b><br>
+    Case 3 — femur fracture: Hellerhoff, <a href="https://commons.wikimedia.org/wiki/File:Transzervikale_Femurfraktur_links_56M_-_CR_ap_-_001.jpg">CC BY-SA 4.0</a> ·
+    Case 5 — Wilhelm Röntgen, 1895, <i>Hand mit Ringen</i>; Wellcome Library, <a href="https://commons.wikimedia.org/wiki/File:First_medical_X-ray_by_Wilhelm_R%C3%B6ntgen_of_his_wife_Anna_Bertha_Ludwig%27s_hand_-_18951222.jpg">CC BY 4.0</a> ·
+    Case 7 — shoe-fitting fluoroscope: Maury Markowitz, <a href="https://commons.wikimedia.org/wiki/File:Adrian_Fluoroscope_operating_controls.jg.jpg">CC BY-SA 3.0</a> ·
+    Case 9 — swallowed coin: Samir, <a href="https://commons.wikimedia.org/wiki/File:Foreign_body_aspiration.jpg">CC BY 3.0</a> (all via Wikimedia Commons).<br>
+    Cases 6, 8 &amp; 12 — radiology teaching cases via LITFL (Life in the Fast Lane) · Cases 1, 2, 4, 10, 11 &amp; the rest — real radiographs from Alex's collection. All photos are stored locally in this folder, so the page works offline.
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="close-x" id="closeX" aria-label="Close">✕</button>
+    <div class="case-title" id="mTitle"></div>
+    <div class="case-sub" id="mSub"></div>
+    <div class="viewer">
+      <div class="lightbox" id="mBox"></div>
+      <div>
+        <div class="ask" id="mAsk"></div>
+        <div class="opts" id="mOpts"></div>
+        <div class="guess-msg" id="mMsg"></div>
+        <button class="btn btn-reveal" id="mReveal" style="display:none">💡 REVEAL THE STORY</button>
+        <div class="reveal" id="mRevealBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">🧠 BRILLIANT MIND!</div>
+
+<script>
+/* ============ CASE DATA ============ */
+const CASES = [
+  {
+    id:1, name:"The Big Bone", hint:"The strongest bone in the body — and it's in trouble.",
+    sub:"Ski season. Patient can't put weight on one leg.",
+    img:"xray-01-femur-fracture.jpg",
+    ask:`This is a hip area seen from the front — each thigh bone's ball sits in its socket. Compare the two sides.<span class="q">What is wrong?</span>`,
+    options:[
+      {t:"An infection is eating away the bone", ok:false},
+      {t:"The ball of the joint has slipped out of its socket", ok:false},
+      {t:"A metal plate from an old surgery is still inside", ok:false},
+      {t:"The thigh bone is cracked at its narrow neck", ok:true}
+    ],
+    reveal:`<h3>A BROKEN FEMUR — THE STRONGEST BONE, SNAPPED</h3>
+      The <b>femur</b> (thigh bone) is the biggest and toughest bone in your body. And yet — one bad landing, and it has cracked at the <b>neck</b>, the narrow bridge between the ball and the shaft.<br><br>
+      Why the neck? Because it's the thinnest part of the strongest bone — like a tree snapping at its narrowest point.<br><br>
+      With one picture the surgeon sees <b>exactly</b> where the break is, plans the fix (pins or a plate), and later checks that the bone healed straight. Diagnosis went from "educated poking" to "look and know."`
+  },
+  {
+    id:2, name:"The Shin Bone", hint:"One of the two biggest bones in the leg.",
+    sub:"Emergency room. A skateboard, a bad landing, and a very quiet patient.",
+    img:"xray-02-tibia-fracture.jpg",
+    ask:`This is a lower leg — the tibia (shin bone) and its thin neighbor, the fibula. Look at the tibia.<span class="q">What happened to it?</span>`,
+    options:[
+      {t:"A crack that spirals around the bone", ok:false},
+      {t:"The bone grew an extra bump of new bone", ok:false},
+      {t:"A clean break straight across the bone", ok:true},
+      {t:"A hairline crack from an old injury, healing", ok:false}
+    ],
+    reveal:`<h3>A TRANSVERSE FRACTURE — A BREAK STRAIGHT ACROSS</h3>
+      The <b>tibia</b> is the big bone you can feel under your shin — the second-largest bone in the body. Here it has snapped in a clean, straight line. Doctors call this a <b>transverse fracture</b>: <i>transverse</i> = straight across. (Cracks that twist around the bone are <b>spiral</b> fractures — a different shape, usually a different story: a twisting force, like a football tackle that twists the leg.)<br><br>
+      The shape of the line is a clue: it tells the surgeon <i>how</i> the leg was hurt. One picture turns "my leg hurts" into an exact plan — where to set the cast, where to put the pins.`
+  },
+  {
+    id:3, name:"The Bent Arm", hint:"Two views of the same joint.",
+    sub:"A fall from a climbing frame. The arm doesn't look right anymore.",
+    img:"xray-03-elbow-dislocation.jpg",
+    ask:`Two pictures of the same elbow from different angles. The joint is supposed to fit together like a hinge.<span class="q">What happened here?</span>`,
+    options:[
+      {t:"A chip of bone broke off inside the joint", ok:false},
+      {t:"The forearm bones slipped out of the joint", ok:true},
+      {t:"The upper arm bone has a long crack", ok:false},
+      {t:"Nothing is broken — the joint is just very swollen", ok:false}
+    ],
+    reveal:`<h3>A DISLOCATION — THE JOINT CAME APART</h3>
+      No bones are broken here — the problem is that the bones of the forearm have <b>slipped out of the elbow joint</b>, backwards. Doctors call this a <b>posterior dislocation</b>: <i>dislocation</i> = the joint has come apart.<br><br>
+      Think of a train coming off its rails — the engine (upper arm bone) is fine, the carriages (forearm bones) are fine, but they're no longer on the track. The classic cause: falling and catching yourself on a straight arm.<br><br>
+      The fix is dramatic: the doctor pulls and pushes the arm until everything <b>clunks</b> back into place (it's called a <b>reduction</b>). Then — guess what — they take another X-ray to check that no small bone broke during the adventure.`
+  },
+  {
+    id:4, name:"The Late Guest", hint:"A dentist's photo. The front of the picture looks perfectly normal.",
+    sub:"A routine dental check-up. The dentist takes one picture and goes quiet for a second.",
+    img:"xray-04-wisdom-teeth.jpg",
+    ask:`This is a jaw seen from the side. All the teeth in front look ordinary — but look at the very back of the lower jaw. Something back there is not where it should be.<span class="q">What is this?</span>`,
+    options:[
+      {t:"A completely normal jaw — some people just look like this", ok:false},
+      {t:"A metal implant replacing a back tooth", ok:false},
+      {t:"The person was chewing something metal when the picture was taken", ok:false},
+      {t:"A tooth that arrived late and is lying sideways for lack of room", ok:true}
+    ],
+    reveal:`<h3>AN IMPACTED WISDOM TOOTH — THE LATE GUEST WITH NO SEAT</h3>
+      See the tooth lying flat at the back of the jaw, pushed against its neighbor? That's a <b>wisdom tooth</b> — the official third molar — that arrived far too late and found the house full.<br><br>
+      Wisdom teeth normally show up between <b>17 and 25</b> — much later than all the other adult teeth. Long ago, when human jaws were bigger, there was room. Today's jaws are smaller, so the last tooth often has nowhere to grow — it can push neighbours, lie sideways, or hide under the gum. That's called an <b>impacted</b> tooth. They're called "wisdom" teeth because they arrive <i>with age</i>. Whether this one truly made anyone wiser — the X-ray stays silent.<br><br>
+      This is one of the most routine X-rays in the world — your dentist takes pictures like this all the time. Not every case on this board has to be a swallowed spoon.`
+  },
+  {
+    id:5, name:"The Oldest Plate", hint:"The darkest secret in the archive.",
+    sub:"St. Ming's Hospital — the oldest plate in the archive. Handle with respect.",
+    img:"xray-05-roentgen-hand.jpg",
+    ask:`One finger wears a strange dark circle.<span class="q">What is it?</span>`,
+    options:[
+      {t:"A hole burned into the film by light", ok:false},
+      {t:"Her wedding ring", ok:true},
+      {t:"A coin stuck to the finger with glue", ok:false},
+      {t:"A finger fracture", ok:false}
+    ],
+    reveal:`<h3>THE FIRST X-RAY OF A HUMAN — 22 DECEMBER 1895</h3>
+      In Würzburg, Germany, physicist <b>Wilhelm Röntgen</b> was investigating a mysterious ray that passed through paper and flesh. He asked his wife Anna Bertha to hold her hand still for <b>15 minutes</b> over a photographic plate.<br><br>
+      This is what came out: her bones — and the dark circle on her ring finger. She looked at her own skeleton and said:
+      <div class="quote">"I have seen my death!"</div>
+      Six weeks later, hospitals were using X-rays on patients. In 1901 Röntgen received the <b>very first Nobel Prize in Physics</b>.<br><br>
+      <b>One strange thing you may have noticed:</b> on this very first X-ray, the metal ring is <b>dark</b> — but on all the modern pictures in this game, metal and bone are <b>white</b>. Why? The first X-rays were captured on photographic film, and film makes a <b>negative</b>: the rays darken the film wherever they land, so everything comes out backwards. The famous prints of Anna Bertha's hand were then printed again from that negative — flipping the tones one more time, which is why her ring shows up dark here. Modern machines simply display the image "the right way round": dense things (bone, metal) = white. <b>Same physics, tidier display.</b>`
+  },
+  {
+    id:6, name:"The Holiday That Kept On Giving", hint:"A souvenir nobody wanted.",
+    sub:"Three months after a beach holiday, a hand is getting worse.",
+    img:"xray-06-glass-hand.jpg",
+    ask:`This hand has been swollen and painful for weeks. Look closely near the wrist bones — something small and sharp-edged is hiding there.<span class="q">What is it?</span>`,
+    options:[
+      {t:"A wooden splinter", ok:false},
+      {t:"A piece of glass", ok:true},
+      {t:"A fish hook", ok:false},
+      {t:"A tiny pebble", ok:false}
+    ],
+    reveal:`<h3>A GLASS SPLINTER — THREE MONTHS LATE</h3>
+      The real story: a man cut his hand on <b>glass hidden in the beach sand</b>. The cut seemed to heal — but a tiny piece of glass stayed inside. For <b>three months</b> his hand grew more and more swollen and painful… until an X-ray finally showed the stowaway.<br><br>
+      The body doesn't like foreign objects: it walls them off, and that wall can turn into a painful, infected lump. The X-ray is the only way to see the invader without cutting blindly.<br><br>
+      Moral of the story: on a beach, broken glass is invisible — and some souvenirs follow you home.`
+  },
+  {
+    id:7, name:"The Mystery Machine", hint:"It stood in an ordinary shop in the 1930s.",
+    sub:"Found in a shoe store. Three eyepieces on top. A slot at the bottom.",
+    img:"xray-07-fluoroscope.jpg",
+    ask:`A machine from a shoe shop: the customer put their feet into the slot at the bottom and looked through an eyepiece on top.<span class="q">What was it used for?</span>`,
+    options:[
+      {t:"X-raying customers' feet to check how shoes fit", ok:true},
+      {t:"X-raying customers' hands to check how gloves fit", ok:false},
+      {t:"X-raying the stomach to measure a person's body fat", ok:false},
+      {t:"Taking X-ray portrait photos of customers as souvenirs", ok:false}
+    ],
+    reveal:`<h3>THE SHOE-FITTING FLUOROSCOPE — X-RAYS SOLD AS A GADGET</h3>
+      Yes: it was an <b>X-ray machine for fitting shoes</b>. From the 1920s to the 1950s, thousands of these stood in shoe stores. You'd stick your feet in — <b>wearing the shoes</b> — and wiggle your toes to "check the fit" while X-rays shone straight through your feet. Kids loved it. They did it again and again.<br><br>
+      There was just one problem: <b>nobody had checked whether it was safe.</b> By the 1950s, scientists measured the doses — far too high, especially for children's growing bones — and the machines slowly vanished.<br><br>
+      <b>About the "measure body fat" option:</b> that idea isn't crazy — we <i>do</i> screen for obesity. But we use <b>BMI</b> (a calculation from height and weight), a measuring tape around the waist, and smart scales — not a shoe-shop X-ray box.<br><br>
+      <b>The lesson:</b> X-rays are a genuine superpower, but a superpower without safety rules is a hazard. Today every X-ray room is shielded, doses are tiny and carefully counted, and doctors weigh "do we need this picture?" every time.`
+  },
+  {
+    id:8, name:"The Sick Day", hint:"Somebody was feeling unwell — and curious.",
+    sub:"A child, a fever, and something that broke on the floor.",
+    img:"xray-08-mercury.jpg",
+    ask:`A belly, seen from the front. Dozens of tiny bright dots are scattered through it like stars.<span class="q">What are the dots?</span>`,
+    options:[
+      {t:"Shiny pieces of a toy that came apart", ok:false},
+      {t:"Medicine capsules dissolving slowly", ok:false},
+      {t:"Air bubbles from a fizzy drink", ok:false},
+      {t:"Droplets of liquid metal from a broken thermometer", ok:true}
+    ],
+    reveal:`<h3>MERCURY — THE SILVER RAIN FROM AN OLD THERMOMETER</h3>
+      An old glass thermometer broke, and the shiny silver liquid inside — <b>mercury</b> — escaped. A curious kid found the little rolling droplets… and swallowed some.<br><br>
+      This X-ray shows the mercury scattered through the belly: dozens of tiny metal droplets, each one shining because metal blocks the rays. (Air, by the way, shows up <b>dark</b> — so "air bubbles" could never look like this.)<br><br>
+      The good news: this kind of metallic mercury mostly passes straight through the body. The bad news: mercury vapor is genuinely poisonous, and mercury pollution from old devices is a real environmental problem. That's why <b>modern thermometers don't use mercury at all</b>: the digital one in your medicine cabinet has a heat-sensitive electronic sensor (a <b>thermistor</b>) in the tip, and the kind that beeps in your ear reads <b>infrared heat</b> — no fragile glass, no silver liquid, no X-ray stars in your belly.`
+  },
+  {
+    id:9, name:"The Curious Toddler", hint:"A small patient. A very shiny problem.",
+    sub:"Pediatrics. A worried mother explains what happened.",
+    img:"xray-09-coin.jpg",
+    ask:`A small child, seen from the front. One bright white circle glows in the upper body.<span class="q">What is it?</span>`,
+    options:[
+      {t:"A button battery stuck in the windpipe", ok:false},
+      {t:"A badge pinned to the pajamas", ok:false},
+      {t:"A swallowed coin, sitting in the food pipe", ok:true},
+      {t:"A round bone in the middle of the chest", ok:false}
+    ],
+    reveal:`<h3>A SWALLOWED COIN, FOUND IN SECONDS</h3>
+      It's a <b>Canadian one-dollar coin</b> (nicknamed the "loonie") — sitting in the food pipe of a child who, as children do, swallowed it.<br><br>
+      No cutting, no guessing: one X-ray and the doctors know <b>exactly</b> where it is. This one passed through on its own.<br><br>
+      <b>The pro detail:</b> doctors must be sure it's a coin and not a <b>button battery</b> — those can burn a hole through a child's food pipe in hours. On the X-ray a battery shows a faint double outline called a <b>halo</b>. A coin is solid white. Telling those two apart can be a real emergency decision.`
+  },
+  {
+    id:10, name:"The Guilty Dog", hint:"The dog looks innocent. The X-ray disagrees.",
+    sub:"Veterinary clinic. One dog, one missing piece of tableware.",
+    img:"xray-10-dog-spoon.jpg",
+    ask:`A dog's belly, seen from the side. There is a long, bright object inside that is definitely not a body part.<span class="q">What did this dog swallow?</span>`,
+    options:[
+      {t:"A small rubber ball", ok:false},
+      {t:"A keyring with keys", ok:false},
+      {t:"A big coin", ok:false},
+      {t:"A metal spoon", ok:true}
+    ],
+    reveal:`<h3>A SPOON. A WHOLE SPOON.</h3>
+      The story — one of those "it really happened, but nobody wrote down the details" tales: a dog stole a spoon off the table, gulped it down in one heroic swallow… and then acted <b>completely innocent</b>. The owners only noticed the spoon was missing. One suspiciously quiet dog and one X-ray later — mystery solved.<br><br>
+      The spoon came out by surgery, and the dog was fine and, frankly, unrepentant.<br><br>
+      Dogs eat the most incredible things: socks, spoons, kebab skewers, remote controls. Vets use the exact same X-ray machines as human doctors — because a skeleton is a skeleton, and metal is metal.`
+  },
+  {
+    id:11, name:"The Pirate's Treasure", hint:"A three-year-old's amazing discovery.",
+    sub:"Delaware, USA. A toddler with a very strange swallowing story.",
+    img:"xray-11-toy-ship.jpg",
+    ask:`A child's neck and chest, seen from the front. Something metal glows bright white where it absolutely should not be.<span class="q">What is it?</span>`,
+    options:[
+      {t:"A zipper pull from a jacket", ok:false},
+      {t:"A small toy ship", ok:true},
+      {t:"A set of toy keys on a ring", ok:false},
+      {t:"A large vitamin pill", ok:false}
+    ],
+    reveal:`<h3>A TOY SHIP — AN ACTUAL PIRATE SHIP, SWALLOWED</h3>
+      This is a real case: a <b>three-year-old in Delaware</b> swallowed a small metal <b>toy ship</b> — and it got stuck in the food pipe, right where you can see it glowing. (A three-year-old can barely string a sentence together, so "there's a ship in my throat" was not on the table.)<br><br>
+      A toddler can't describe where it hurts or what's inside. But metal shines bright white on an X-ray, so the doctors found the little ship in seconds and fished it out.<br><br>
+      <b>Why metal glows:</b> it is very dense — the X-rays almost completely bounce off it. Flesh? Nearly invisible. Metal? A lighthouse. That's why swallowed coins, keys and toy ships are the easiest things in the world for a radiologist to find.`
+  },
+  {
+    id:12, name:"The Bottomless Stomach", hint:"Count carefully. Then count again.",
+    sub:"Rotterdam, the Netherlands. A patient with serious stomach trouble — and a shocking X-ray.",
+    img:"xray-12-cutlery.jpg",
+    revealImg:"xray-12b-cutlery-table.jpg",
+    ask:`A jumble of metal objects fills this stomach — you can see spoon bowls and fork tines poking out of the pile. Surgeons later removed them and counted.<span class="q">About how many pieces were in there?</span>`,
+    options:[
+      {t:"About 10", ok:false},
+      {t:"About 30", ok:false},
+      {t:"About 150", ok:false},
+      {t:"About 80", ok:true}
+    ],
+    reveal:`<h3>78 PIECES OF CUTLERY — THE OPERATING-TABLE PHOTO</h3>
+      Surgeons in <b>Rotterdam</b> were flabbergasted when X-rays revealed a mountain of metal in this patient's stomach. The operation removed <b>78 different items of cutlery</b> — about eighty — forks, knives, spoons.<br><br>
+      And the second photo is the famous one: the surgeons laid every piece out on the operating table. Only when you see them all in rows can you truly comprehend the mind-boggling number.<br><br>
+      The patient survived. Some people feel an uncontrollable urge to eat things that aren't food — doctors call it <b>pica</b> — and the doctors' job is to help, never to laugh. Well… maybe a little. But <i>help first</i>.<br><br>
+      <b>Case closed. All twelve cracked — you're officially a radiologist. 👩‍⚕️</b>`,
+    revealImgCaption:"The 78 pieces, laid out on the operating table."
+  }
+];
+
+/* ============ RENDER GRID ============ */
+const grid = document.getElementById('grid');
+CASES.forEach(c=>{
+  const el = document.createElement('div');
+  el.className = 'case-card'; el.dataset.id = c.id;
+  el.innerHTML = `
+    <div class="thumb">
+      <div class="qm">?</div>
+      <div class="case-num">CASE ${c.id}</div>
+      <div class="stamp">CRACKED ✓</div>
+    </div>
+    <div class="case-meta">
+      <div class="case-name">${c.name}</div>
+      <div class="case-hint">${c.hint}</div>
+    </div>`;
+  el.addEventListener('click', ()=>openCase(c));
+  grid.appendChild(el);
+});
+
+/* ============ CONFETTI + TOAST ============ */
+function confetti(){
+  const colors=['#ffd97a','#f0a500','#0f7d7d','#7fd0d0','#e8734a','#ffffff'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    const s=6+Math.random()*8;
+    p.style.left=Math.random()*100+'vw';
+    p.style.width=s+'px'; p.style.height=(s*0.5+Math.random()*s)+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    p.style.animationDuration=(2.2+Math.random()*1.4)+'s';
+    p.style.animationDelay=(Math.random()*0.5)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 4200);
+  }
+}
+let toastTimer=null;
+function toast(text){
+  const t=document.getElementById('toast');
+  t.textContent=text; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ============ MODAL ============ */
+const overlay=document.getElementById('overlay'),
+      mTitle=document.getElementById('mTitle'),
+      mSub=document.getElementById('mSub'),
+      mBox=document.getElementById('mBox'),
+      mAsk=document.getElementById('mAsk'),
+      mOpts=document.getElementById('mOpts'),
+      mMsg=document.getElementById('mMsg'),
+      mReveal=document.getElementById('mReveal'),
+      mRevealBox=document.getElementById('mRevealBox');
+let current=null, attempts=0, locked=false;
+const solvedFirstTry=new Set();
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function openCase(c){
+  current=c; attempts=0; locked=false;
+  mTitle.textContent = `Case ${c.id} — ${c.name}`;
+  mSub.textContent = c.sub;
+  mAsk.innerHTML = c.ask;
+  mMsg.className='guess-msg';
+  mReveal.style.display='none';
+  mRevealBox.classList.remove('show');
+  mBox.innerHTML = `<img src="${c.img}" alt="X-ray for case ${c.id}"
+      onerror="this.outerHTML='<div class=&quot;imgfail&quot;><span class=&quot;big&quot;>📡</span>Image file missing: ${c.img}</div>'">`;
+  mOpts.innerHTML='';
+  shuffle(c.options.map((o,i)=>({...o,key:'ABCD'[i]}))).forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.dataset.ok=o.ok;
+    b.innerHTML=`<span class="key">${o.key}</span>${o.t}`;
+    b.addEventListener('click',()=>judge(b,o));
+    mOpts.appendChild(b);
+  });
+  mRevealBox.innerHTML = c.reveal + (c.revealImg
+    ? `<img class="reveal-img" src="${c.revealImg}" alt="Revealed photo for case ${c.id}"><div style="font-size:12.5px;color:#8a7a3a;margin-top:4px;">${c.revealImgCaption||''}</div>`
+    : '');
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('closeX').focus();
+}
+
+function judge(btn,opt){
+  if(locked || btn.disabled) return;
+  if(opt.ok){
+    locked=true;
+    btn.classList.add('right');
+    [...mOpts.children].forEach(b=>b.disabled=true);
+    if(attempts===0){
+      solvedFirstTry.add(current.id);
+      mMsg.className='guess-msg ok';
+      mMsg.textContent='🌟 FIRST TRY! Absolutely brilliant.';
+      confetti(); toast('🧠 BRILLIANT MIND!');
+      updateScore(true);
+    } else {
+      mMsg.className='guess-msg ok';
+      mMsg.textContent='✓ Got it! Second try — still a good eye.';
+      updateScore(false);
+    }
+  } else {
+    attempts++;
+    btn.classList.add('wrong'); btn.disabled=true;
+    if(attempts===1){
+      mMsg.className='guess-msg bad';
+      mMsg.textContent='✗ Nope — look again at the image. One more try!';
+    } else {
+      locked=true;
+      mMsg.className='guess-msg gold';
+      mMsg.textContent='✗✗ Two misses — the answer was:';
+      [...mOpts.children].forEach(b=>{
+        b.disabled=true;
+        if(b.dataset.ok==='true') b.classList.add('reveal-right');
+      });
+      updateScore(false);
+    }
+  }
+  if(locked) mReveal.style.display='block';
+}
+
+function updateScore(firstTry){
+  const card=[...grid.children].find(el=>+el.dataset.id===current.id);
+  if(card && !card.classList.contains('solved')){
+    card.classList.add('solved');
+    const thumb=card.querySelector('.thumb');
+    thumb.innerHTML=`<img src="${current.img}" alt=""><div class="case-num">CASE ${current.id}</div>
+      <div class="stamp ${firstTry?'gold':''}">${firstTry?'⭐ CRACKED':'CRACKED ✓'}</div>`;
+    const done=grid.querySelectorAll('.solved').length;
+    document.getElementById('score').textContent=done;
+    document.getElementById('stars').textContent=solvedFirstTry.size;
+    if(done===CASES.length) setTimeout(()=>document.getElementById('finale').classList.add('show'), 800);
+  }
+}
+
+function closeModal(){
+  overlay.classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('closeX').addEventListener('click', closeModal);
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+mReveal.addEventListener('click', ()=>{
+  mRevealBox.classList.add('show');
+  mReveal.style.display='none';
+});
+</script>
+</body>
+</html>
