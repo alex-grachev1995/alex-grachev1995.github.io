@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>The 1952 Lab — Dr. Ming, Geneticist</title>
+<style>
+  :root{
+    --bg:#0b141c; --panel:#101d28; --panel2:#0e1a24; --line:#1e3242;
+    --text:#e8f1f6; --dim:#8fa8b8; --faint:#5d7484;
+    --acc:#4fd8c4; --accD:#0f3a36;
+    --gold:#ffd166; --red:#ff6b6b; --green:#5ee08a;
+    --up:#ffd166; --lo:#ff9d9d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(79,216,196,.07), transparent 60%),
+      radial-gradient(900px 500px at 5% 110%, rgba(255,209,102,.05), transparent 60%),
+      var(--bg);
+    color:var(--text); min-height:100vh; padding:22px 16px 60px;
+  }
+  #app{max-width:960px; margin:0 auto;}
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;}
+  h1{font-size:clamp(22px,3.6vw,32px); font-weight:800; letter-spacing:.02em;}
+  h1 small{display:block; font-size:11.5px; letter-spacing:.3em; color:var(--acc); font-weight:600; margin-top:2px;}
+  .hstats{display:flex; align-items:center; gap:10px;}
+  #score{font-weight:800; font-size:18px; color:var(--gold); background:rgba(255,209,102,.08); border:1.5px solid rgba(255,209,102,.35); padding:6px 14px; border-radius:999px;}
+  .icon-btn{background:var(--panel); border:1.5px solid var(--line); color:var(--text); border-radius:10px; font-size:17px; padding:6px 10px; cursor:pointer;}
+
+  #progress{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;}
+  .pseg{
+    font-size:11px; font-weight:700; letter-spacing:.06em; padding:7px 11px; border-radius:999px;
+    border:1.5px solid var(--line); color:var(--faint); background:var(--panel2); cursor:pointer; transition:all .15s;
+  }
+  .pseg:hover{border-color:var(--acc);}
+  .pseg.active{border-color:var(--acc); color:#06231f; background:var(--acc);}
+  .pseg.done{border-color:rgba(94,224,138,.5); color:var(--green);}
+
+  #prompt{margin-bottom:14px;}
+  #mission{font-size:clamp(18px,2.6vw,24px); font-weight:800;}
+  #mission b{color:var(--acc);}
+  #hint{margin-top:4px; color:var(--dim); font-size:14px;}
+  #stage{position:relative; background:var(--panel); border:1.5px solid var(--line); border-radius:16px; padding:24px 20px 28px; min-height:340px;}
+  #feedback{min-height:26px; text-align:center; font-size:15px; font-weight:600; margin-top:16px;}
+  #feedback.good{color:var(--green);} #feedback.bad{color:var(--red);}
+
+  .teach{
+    max-width:680px; margin:6px auto 18px; padding:16px 20px; background:var(--panel2);
+    border-left:4px solid var(--acc); border-radius:10px; font-size:15.5px; line-height:1.65; color:var(--text);
+  }
+  .teach b{color:var(--gold);} .teach i{color:var(--acc); font-style:normal; font-weight:700;}
+  .map{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px;}
+  .pill{background:rgba(79,216,196,.09); border:1px solid rgba(79,216,196,.3); color:var(--text); padding:6px 12px; border-radius:999px; font-size:13.5px;}
+
+  .row{display:flex; gap:18px; align-items:center; justify-content:center; margin:14px 0; flex-wrap:wrap;}
+  .parent{text-align:center;}
+  .pemoji{font-size:46px; margin-bottom:4px;}
+  .who{font-size:12px; letter-spacing:.1em; color:var(--dim); font-weight:700; margin-top:6px;}
+  .cross{font-size:30px; color:var(--faint); font-weight:300;}
+  .geno{display:inline-flex; gap:4px; margin-top:2px;}
+  .geno span{min-width:26px; height:30px; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; font-weight:800; font-size:16px;}
+  .up{background:rgba(255,209,102,.13); color:var(--up); border:1.5px solid rgba(255,209,102,.4);}
+  .lo{background:rgba(255,107,107,.1); color:var(--lo); border:1.5px solid rgba(255,107,107,.32);}
+
+  .choices{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 6px;}
+  .choiceWrap{margin:14px 0 6px;}
+  .askLine{max-width:680px; margin:0 auto 12px; text-align:center; font-size:17.5px; font-weight:700; line-height:1.55; color:var(--text);}
+  .askLine::before{content:'❓ ';}
+  .acard{
+    min-width:130px; max-width:260px; padding:13px 16px; background:var(--panel2); border:2px solid var(--line);
+    border-radius:12px; cursor:pointer; text-align:center; transition:all .12s;
+  }
+  .acard:hover{border-color:var(--acc); transform:translateY(-2px);}
+  .acard .big{font-size:26px; font-weight:800;} .acard .sub{font-size:11.5px; color:var(--dim); margin-top:2px;}
+  .acard .lbl{font-size:14.5px; line-height:1.45;}
+  .acard.correct{border-color:var(--green); background:rgba(94,224,138,.1);}
+  .acard.wrong{border-color:var(--red); background:rgba(255,107,107,.12); animation:shake .35s;}
+  .acard.dead{opacity:.35; pointer-events:none;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .sqWrap{display:grid; grid-template-columns:44px repeat(2,86px); grid-auto-rows:86px; gap:7px; justify-content:center; margin:14px 0;}
+  .axis{display:flex; align-items:center; justify-content:center; border-radius:10px; font-weight:800; font-size:18px;}
+  .cell{
+    background:var(--panel2); border:2px dashed var(--line); border-radius:12px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:20px; color:var(--faint);
+  }
+  .cell.filled{border-style:solid; cursor:default;}
+  .cell.locked{cursor:default;}
+  .cell.good{border-color:var(--green); background:rgba(94,224,138,.09);}
+  .cell.bad{border-color:var(--red); background:rgba(255,107,107,.1);}
+  .cgeno{display:flex; gap:3px;}
+  .cgeno span{min-width:22px; height:27px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; font-size:16px; font-weight:800;}
+  .cpheno{font-size:22px;}
+
+  .babies{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:16px 0;}
+  .baby{
+    background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:12px 14px; text-align:center;
+    animation:pop .35s backwards;
+  }
+  .baby.match{border-color:var(--gold);}
+  @keyframes pop{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .bemoji{font-size:34px;} .bgeno{font-size:13px; font-weight:800; color:var(--dim); margin-top:4px;}
+  .timg{object-fit:contain; display:inline-block; vertical-align:middle;}
+  .timg-par{width:58px; height:58px;}
+  .timg-baby{width:44px; height:44px;}
+  .timg-cell{width:32px; height:32px;}
+
+  .bigbtn{
+    display:block; margin:18px auto 4px; padding:13px 34px; font-size:16px; font-weight:800; letter-spacing:.04em;
+    color:#06231f; background:linear-gradient(180deg,#5fe3cf,#34b9a6); border:none; border-radius:12px; cursor:pointer;
+    transition:transform .12s, filter .12s; font-family:inherit;
+  }
+  .bigbtn:hover{transform:translateY(-2px); filter:brightness(1.06);}
+  .bigbtn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+  .tinybtn{display:block; margin:8px auto 0; background:none; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:4px 12px; font-size:12px; cursor:pointer; font-family:inherit;}
+
+  /* ---------- pedigree ---------- */
+  .ptree{display:flex; flex-direction:column; align-items:center; gap:0; margin:10px 0 6px;}
+  .couple{display:flex; gap:26px; align-items:flex-start; position:relative;}
+  .couple::after{content:""; position:absolute; left:50%; top:100%; height:16px; border-left:2px solid var(--faint);}
+  .sibline{height:16px; position:relative; width:100%;}
+  .sibline::before{content:""; position:absolute; top:0; left:calc(50%/var(--n)); right:calc(50%/var(--n)); border-top:2px solid var(--faint);}
+  .kids{display:flex; gap:26px; justify-content:center;}
+  .kids .slot{display:flex; flex-direction:column; align-items:center;}
+  .kids .slot::before{content:""; height:14px; border-left:2px solid var(--faint);}
+  .pnode{
+    background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:9px 13px; text-align:center; min-width:96px;
+    position:relative;
+  }
+  .pnode .em{font-size:26px; display:block;}
+  .pnode .nm{font-size:10.5px; letter-spacing:.08em; color:var(--dim); font-weight:700; display:block; margin-top:3px;}
+  .pnode .g{font-size:14px; font-weight:800; color:var(--gold); display:block; margin-top:3px; min-height:16px;}
+  .pnode.solved{border-color:rgba(94,224,138,.55);}
+  .pnode.hot{border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,209,102,.15);}
+  /* case-2 connector: drop-line from the grandparent couple onto DAD (left node of the next couple) */
+  .ptree .downSpacer{height:38px;}
+  .ptree .couple.toDad::after{left:calc(50% - 74px); height:54px;}
+
+  /* ---------- data table ---------- */
+  .dataTable{margin:14px auto; border-collapse:collapse; font-size:14px;}
+  .dataTable th,.dataTable td{border:1px solid var(--line); padding:8px 13px; text-align:center;}
+  .dataTable th{background:var(--panel2); color:var(--acc); letter-spacing:.05em; font-size:12px;}
+  .dataTable td.a{color:var(--up); font-weight:700;} .dataTable td.t{color:#ff9de2; font-weight:700;}
+  .dataTable td.g{color:#9dc9ff; font-weight:700;} .dataTable td.c{color:var(--green); font-weight:700;}
+  .dataTable tr:hover td{background:rgba(79,216,196,.05);}
+
+  /* ---------- helix (step 1 pair tiles live here; step 2 uses the 3D model styles below) ---------- */
+  .pairRow{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0;}
+  .pairSlot{display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .tile{
+    width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:800; border:2px solid var(--line); background:var(--panel2);
+  }
+  .tile.fixed{border-color:rgba(255,209,102,.5);}
+  .tile.mate{cursor:pointer;}
+  .tile.mate:hover{border-color:var(--acc);}
+  .tile.ok{border-color:var(--green); background:rgba(94,224,138,.1);}
+  .tile.no{border-color:var(--red); animation:shake .35s;}
+  .tile[data-b="A"]{color:var(--up);} .tile[data-b="T"]{color:#ff9de2;}
+  .tile[data-b="G"]{color:#9dc9ff;} .tile[data-b="C"]{color:var(--green);}
+  .bond{width:2px; height:14px; background:var(--faint);}
+
+  .photoCard{max-width:420px; margin:12px auto; background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:14px; text-align:center;}
+  .photoCard img{width:100%; border-radius:10px; display:block; filter:grayscale(.3) contrast(1.05);}
+  .photoCard .cap{font-size:12.5px; color:var(--dim); margin-top:8px; line-height:1.5;}
+
+  /* ---------- test bench (global pull-out) ---------- */
+  #benchTab{
+    position:fixed; right:0; top:50%; transform:translateY(-50%); z-index:55;
+    writing-mode:vertical-rl; background:linear-gradient(180deg,#5fe3cf,#34b9a6); color:#06231f;
+    font-weight:800; letter-spacing:.14em; font-size:12.5px; padding:16px 7px; border-radius:12px 0 0 12px;
+    cursor:pointer; box-shadow:-4px 0 14px rgba(0,0,0,.35); user-select:none;
+  }
+  #benchTab:hover{filter:brightness(1.07);}
+  #benchPanel{
+    position:fixed; right:0; top:70px; bottom:14px; width:332px; z-index:56;
+    background:var(--panel); border:1.5px solid var(--line); border-right:none; border-radius:14px 0 0 14px;
+    padding:14px 14px 18px; overflow-y:auto; transform:translateX(106%); transition:transform .28s ease;
+    box-shadow:-10px 0 26px rgba(0,0,0,.45);
+  }
+  #benchPanel.show{transform:translateX(0);}
+  .benchHead{display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:13px; letter-spacing:.1em; color:var(--acc); margin-bottom:4px;}
+  #benchClose{background:none; border:1px solid var(--line); color:var(--dim); border-radius:8px; width:26px; height:26px; cursor:pointer; font-family:inherit;}
+  #benchCtx{font-size:12.5px; color:var(--gold); text-align:center; margin:6px 0 10px; font-weight:700; line-height:1.5;}
+  .bsq{display:grid; grid-template-columns:36px repeat(2,74px); grid-auto-rows:74px; gap:6px; justify-content:center; margin:6px 0;}
+  .bax{display:flex; align-items:center; justify-content:center; border-radius:9px; font-weight:800; font-size:17px; cursor:pointer; border:1.5px solid;}
+  .bcell{background:var(--panel2); border:2px dashed var(--line); border-radius:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; font-size:19px; color:var(--faint);}
+  .bcell.filled{border-style:solid;}
+  .btype{font-size:11px; font-weight:800; color:var(--dim); letter-spacing:.05em;}
+  #benchNote{font-size:12.5px; color:var(--dim); text-align:center; line-height:1.55; margin-top:10px;}
+  @media (max-width:720px){ #benchPanel{width:min(332px,94vw);} }
+
+  /* ---------- 3D helix model ---------- */
+  .helixStage{perspective:1200px; height:470px; display:flex; align-items:center; justify-content:center; margin:8px 0; touch-action:none; cursor:grab;}
+  .helixStage:active{cursor:grabbing;}
+  .modelTilt{transform-style:preserve-3d;}
+  .modelSpin{position:relative; width:0; height:0; transform-style:preserve-3d;}
+  .modelSpin.spin{animation:yspin 10s linear infinite;}
+  @keyframes yspin{from{transform:rotateY(0);} to{transform:rotateY(360deg);}}
+  .mrung{position:absolute; left:0; top:0; transform-style:preserve-3d;}
+  .mbar{position:absolute; left:-86px; top:-2px; width:172px; height:4px; border-radius:2px; background:linear-gradient(90deg,var(--up),#ff9de2); transition:box-shadow .2s;}
+  .mbar.gc{background:linear-gradient(90deg,#9dc9ff,var(--green));}
+  .mchip{position:absolute; top:-13px; width:26px; height:26px; border-radius:8px; background:rgba(16,29,40,.92); border:2px solid; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; backface-visibility:hidden; font-family:inherit;}
+  .mchip.back{transform:rotateY(180deg);}
+  .sugar{position:absolute; width:18px; height:18px; border-radius:50%; top:-9px; left:-107px; background:radial-gradient(circle at 35% 30%, #ffe9a8, #d9a43b); transition:box-shadow .2s;}
+  .sugar.r{left:89px;}
+  .phos{position:absolute; width:15px; height:15px; border-radius:50%; top:-7.5px; left:-7.5px; background:radial-gradient(circle at 35% 30%, #9fe8dc, #2a8f80); transition:box-shadow .2s;}
+  .modelSpin.lit-bk .sugar{box-shadow:0 0 16px 5px rgba(255,209,102,.85);}
+  .modelSpin.lit-bk .phos{box-shadow:0 0 14px 4px rgba(79,216,196,.8);}
+  .modelSpin.lit-bp .mchip{box-shadow:0 0 12px 3px currentColor;}
+  .modelSpin.lit-bd .mbar{box-shadow:0 0 12px 3px rgba(255,255,255,.55);}
+  .annoRow{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:12px 0 4px;}
+  .anno{background:var(--panel2); border:1.5px solid var(--line); color:var(--text); padding:7px 13px; border-radius:999px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s;}
+  .anno.on{border-color:var(--acc); color:var(--acc); background:rgba(79,216,196,.1);}
+  .anno:hover{border-color:var(--acc);}
+  #helixCap{max-width:640px; margin:8px auto 0; text-align:center; font-size:14px; line-height:1.6; color:var(--dim); min-height:44px; padding:0 8px;}
+
+  /* ---------- ward centering ---------- */
+  #wardBabies .acard, #wardCouples .acard{width:min(330px,100%); margin-left:auto; margin-right:auto;}
+
+  /* ---------- exam ---------- */
+  #examGrid{display:grid; grid-template-columns:1fr 240px; gap:18px;}
+  @media (max-width:760px){#examGrid{grid-template-columns:1fr;} #examSide{order:-1;}}
+  #examSide{background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:12px;}
+  .sideTitle{font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:800; text-align:center; margin-bottom:8px;}
+  #examProgress{text-align:center; font-size:13px; font-weight:700; color:var(--dim); margin-bottom:12px; letter-spacing:.06em;}
+  #traitIntro{text-align:center; font-size:13px; color:var(--dim); margin-bottom:10px;}
+  #traitIntro b{color:var(--gold);}
+  #qtext{font-size:17.5px; line-height:1.55; text-align:center; margin-bottom:14px;}
+  #qfb{min-height:24px; font-size:14px; text-align:center; font-weight:600; margin-top:12px;}
+  #rank{text-align:center; padding:20px 10px;}
+  #rank small{display:block; font-size:14.5px; color:var(--dim); margin-top:10px; line-height:1.6; font-weight:400;}
+  .trophy{font-size:60px; animation:bounce 1s infinite; display:block;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  .storyCard{max-width:640px; margin:10px auto; background:var(--panel2); border:1.5px solid var(--line); border-radius:14px; padding:22px 24px; font-size:16px; line-height:1.7;}
+  .storyCard .em{font-size:40px; display:block; text-align:center; margin-bottom:10px;}
+  .storyCard b{color:var(--gold);} .storyCard i{color:var(--acc); font-style:normal; font-weight:700;}
+
+  .cf{position:absolute; width:9px; height:9px; border-radius:2px; animation:fall 2.6s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2;}}
+</style>
+</head>
+<body>
+<div id="confettiWrap" style="position:fixed; inset:0; z-index:60; pointer-events:none;"></div>
+<div id="app">
+  <header>
+    <h1>🧬 THE 1952 LAB <small>DR. MING · GENETICIST ON THE CASE</small></h1>
+    <div class="hstats">
+      <div id="score" title="Insights">🧬 0</div>
+      <div><button class="icon-btn" id="soundBtn" title="Sound on/off">🔊</button></div>
+    </div>
+  </header>
+
+  <div id="progress">
+    <div class="pseg" data-l="1">1 · BRIEFING</div>
+    <div class="pseg" data-l="2">2 · PEDIGREES</div>
+    <div class="pseg" data-l="3">3 · TEST CROSS</div>
+    <div class="pseg" data-l="4">4 · BLOOD TYPES</div>
+    <div class="pseg" data-l="5">5 · 16-BOX</div>
+    <div class="pseg" data-l="6">6 · CHARGAFF</div>
+    <div class="pseg" data-l="7">7 · THE HELIX</div>
+    <div class="pseg" data-l="8">8 · LAB EXAM</div>
+  </div>
+
+  <div id="prompt"><h2 id="mission"></h2><div id="hint"></div></div>
+  <div id="stage"><div id="feedback"></div></div>
+</div>
+
+<script>
+/* ============================== AUDIO ============================== */
+let actx=null, soundOn=true;
+function ac(){ if(!actx){ actx=new (window.AudioContext||window.webkitAudioContext)(); } return actx; }
+function tone(f,t0,dur,type='sine',vol=.15){
+  if(!soundOn) return;
+  const c=ac(), o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,c.currentTime+t0);
+  g.gain.linearRampToValueAtTime(vol,c.currentTime+t0+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(c.currentTime+t0); o.stop(c.currentTime+t0+dur+.05);
+}
+const sClick=()=>tone(540,0,.07,'triangle',.11);
+const sPop =()=>{ tone(380,0,.08,'triangle'); tone(760,.05,.1,'triangle'); };
+const sGood=()=>{ tone(523,0,.12); tone(659,.1,.12); tone(784,.2,.22); };
+const sBad =()=>{ tone(196,0,.22,'sawtooth',.09); tone(147,.12,.26,'sawtooth',.08); };
+const sLevel=()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.18)); };
+const sWin =()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.22)); };
+document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; if(soundOn) sClick(); };
+
+/* ============================== STATE ============================== */
+let score=0, mistakes=0;
+const stage=document.getElementById('stage'),
+      mission=document.getElementById('mission'),
+      hint=document.getElementById('hint'),
+      feedback=document.getElementById('feedback'),
+      scoreEl=document.getElementById('score');
+
+function addScore(n){ score+=n; scoreEl.textContent='🧬 '+score; }
+function say(msg,cls=''){ feedback.className=cls; feedback.innerHTML=msg; stage.appendChild(feedback); }
+let curAsk='';
+function setMission(m,h=''){ mission.innerHTML=m; hint.innerHTML=h; curAsk=h; say(''); }
+function setLevel(n){
+  document.querySelectorAll('.pseg').forEach(s=>{
+    const l=+s.dataset.l;
+    s.classList.toggle('active',l===n); s.classList.toggle('done',l<n);
+  });
+  mistakes=0;
+}
+function clearStage(){ stage.innerHTML=''; }
+function levelUpBtn(nextFn,label='Next ➜'){
+  const old=stage.querySelector('.bigbtn.next'); if(old) old.remove();
+  const btn=document.createElement('button');
+  btn.className='bigbtn next'; btn.textContent=label;
+  btn.onclick=()=>{ sLevel(); btn.remove(); nextFn(); };
+  stage.appendChild(btn);
+  return btn;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ============================== GENETICS CORE ============================== */
+/* Two-allele model (Mendel's world — blood types get their own 3-allele engine below). */
+const TRAITS={
+  peaY:{L:'Y', dom:'Yellow seeds', rec:'Green seeds', eD:'🌼', eR:'🫛', iD:'trait-pea-yellow.png', iR:'trait-pea-green.png', org:'pea plant'},
+  peaT:{L:'T', dom:'Tall', rec:'Short', eD:'🌱', eR:'🪴', iD:'trait-plant-tall.png', iR:'trait-plant-short.png', org:'pea plant'},
+  peaR:{L:'R', dom:'Round seeds', rec:'Wrinkled seeds', eD:'🟡', eR:'🫘', iD:'trait-pea-round.png', iR:'trait-pea-wrinkled.png', org:'pea plant'},
+  gpig:{L:'B', dom:'Black fur', rec:'White fur', eD:'🐹', eR:'🐭', iD:'trait-gpig-black.png', iR:'trait-gpig-white.png', org:'guinea pig'},
+  ear: {L:'E', dom:'Free earlobes', rec:'Attached earlobes', eD:'👂', eR:'👂', org:'human'},
+  dimp:{L:'D', dom:'Dimples', rec:'No dimples', eD:'😊', eR:'🙂', org:'human'},
+  peak:{L:'W', dom:"Widow's peak", rec:'Straight hairline', eD:'🔺', eR:'➖', org:'human'},
+};
+function normGeno(g){ return g[0]===g[0].toUpperCase() ? g : g[1]+g[0]; }
+function isDom(g){ return g[0]===g[0].toUpperCase(); }
+function emojiOf(g,t){ return isDom(g) ? t.eD : t.eR; }
+/* trait picture when we have a generated PNG, else fall back to the emoji */
+function visOf(g,t,cls=''){
+  const dom=isDom(g), src=dom?t.iD:t.iR;
+  if(src) return `<img class="timg ${cls}" src="${src}" alt="${dom?t.dom:t.rec}">`;
+  return dom?t.eD:t.eR;
+}
+function genoHTML(g){
+  const n=normGeno(g);
+  return `<div class="geno">${n.split('').map(ch=>`<span class="${ch===ch.toUpperCase()?'up':'lo'}">${ch}</span>`).join('')}</div>`;
+}
+function crossBabies(mom,dad){
+  return [mom[0]+dad[0], mom[0]+dad[1], mom[1]+dad[0], mom[1]+dad[1]].map(normGeno);
+}
+function showBabies(genotypes,t,cb,matchGeno){
+  const wrap=document.createElement('div'); wrap.className='babies';
+  genotypes.forEach((g,i)=>{
+    const b=document.createElement('div'); b.className='baby'; b.style.animationDelay=(i*.14)+'s';
+    b.innerHTML=`<div class="bemoji">${visOf(g,t,'timg-baby')}</div><div class="bgeno">${normGeno(g)}</div>`;
+    if(matchGeno && normGeno(g)===matchGeno) b.classList.add('match');
+    wrap.appendChild(b);
+  });
+  stage.appendChild(wrap);
+  setTimeout(()=>{ if(cb) cb(); }, genotypes.length*140+450);
+  return wrap;
+}
+function buildSquare(t,momAlleles,dadAlleles,fillMode,editable){
+  const correct=[
+    normGeno(dadAlleles[0]+momAlleles[0]), normGeno(dadAlleles[0]+momAlleles[1]),
+    normGeno(dadAlleles[1]+momAlleles[0]), normGeno(dadAlleles[1]+momAlleles[1])
+  ];
+  const wrap=document.createElement('div'); wrap.className='sqWrap';
+  const ax=(ch)=>{ const d=document.createElement('div'); const up=ch===ch.toUpperCase();
+    d.className='axis'; d.textContent=ch;
+    d.style.cssText='background:'+(up?'rgba(255,209,102,.12);color:var(--up);border:1.5px solid rgba(255,209,102,.4)':'rgba(255,107,107,.09);color:var(--lo);border:1.5px solid rgba(255,107,107,.3)'); return d; };
+  wrap.appendChild(document.createElement('div'));
+  wrap.appendChild(ax(momAlleles[0])); wrap.appendChild(ax(momAlleles[1]));
+  const cells=[];
+  for(let r=0;r<2;r++){
+    wrap.appendChild(ax(dadAlleles[r]));
+    for(let c2=0;c2<2;c2++){
+      const cell=document.createElement('div'); cell.className='cell';
+      const idx=r*2+c2; cell.dataset.idx=idx;
+      if(fillMode==='auto'){
+        setTimeout(()=>{ fillCell(cell,correct[idx],t); }, 320*(idx+1));
+        cell.classList.add('locked');
+      } else if(editable){
+        /* cycle TT -> Tt -> tt -> TT … (three states, no duplicates) */
+        const l=t.L, cyc=[l+l, l+l.toLowerCase(), l.toLowerCase()+l.toLowerCase()];
+        let st=-1; cell.innerHTML='<span style="color:var(--faint); font-size:22px;">?</span>'; cell.dataset.val='';
+        cell.onclick=()=>{
+          sClick(); st=(st+1)%cyc.length;
+          const g=cyc[st];
+          fillCell(cell,g,t); cell.dataset.val=g;
+          cell.classList.remove('good','bad');
+        };
+      }
+      cells.push(cell); wrap.appendChild(cell);
+    }
+  }
+  return {wrap,cells,correct};
+}
+function fillCell(cell,g,t){
+  const n=normGeno(g);
+  cell.innerHTML=`<div class="cgeno">${n.split('').map(ch=>`<span class="${ch===ch.toUpperCase()?'up':'lo'}">${ch}</span>`).join('')}</div><div class="cpheno">${visOf(n,t,'timg-cell')}</div>`;
+  cell.classList.add('filled');
+}
+
+/* ============================== TEST BENCH (global pull-out) ============================== */
+/* A hypothesis sandbox available on every screen. Two-allele mode: manual 3-state cycling cells.
+   Blood mode: axes cycle A → B → i, cells auto-combine. Beats pull their letters in via benchSet(). */
+const BENCH={t:TRAITS.peaY, mom:['Y','y'], dad:['Y','y'], blood:false, note:''};
+function benchSet(t,mom,dad,blood=false,note=''){
+  BENCH.t=t; BENCH.mom=mom.slice(); BENCH.dad=dad.slice(); BENCH.blood=blood; BENCH.note=note||'';
+  const p=document.getElementById('benchPanel');
+  if(p && p.classList.contains('show')) renderBench();
+}
+function axColors(ch){
+  if(BENCH.blood){
+    if(ch==='A') return 'background:rgba(255,209,102,.12);color:var(--up);border-color:rgba(255,209,102,.4);';
+    if(ch==='B') return 'background:rgba(255,157,226,.1);color:#ff9de2;border-color:rgba(255,157,226,.35);';
+    return 'background:rgba(255,107,107,.09);color:var(--lo);border-color:rgba(255,107,107,.3);';
+  }
+  const up=ch===ch.toUpperCase();
+  return up?'background:rgba(255,209,102,.12);color:var(--up);border-color:rgba(255,209,102,.4);'
+          :'background:rgba(255,107,107,.09);color:var(--lo);border-color:rgba(255,107,107,.3);';
+}
+function renderBench(){
+  const ctx=document.getElementById('benchCtx'), body=document.getElementById('benchBody');
+  const mom=BENCH.mom, dad=BENCH.dad;
+  ctx.innerHTML=BENCH.blood
+    ? 'BLOOD MODE — axes cycle A → B → i, boxes combine by themselves'
+    : 'Current case: <b>'+mom.join('')+' × '+dad.join('')+'</b> — '+BENCH.t.dom.toLowerCase()+' vs '+BENCH.t.rec.toLowerCase();
+  body.innerHTML='';
+  const grid=document.createElement('div'); grid.className='bsq';
+  const cells=[];
+  const mkAx=(ch,which,idx)=>{
+    const a=document.createElement('div'); a.className='bax'; a.textContent=ch;
+    a.style.cssText=axColors(ch);
+    a.onclick=()=>{
+      sClick();
+      let nxt;
+      if(BENCH.blood){ const ord=['A','B','i']; nxt=ord[(ord.indexOf(ch)+1)%3]; }
+      else nxt=ch===ch.toUpperCase()?ch.toLowerCase():ch.toUpperCase();
+      a.textContent=nxt; a.style.cssText=axColors(nxt);
+      BENCH[which][idx]=nxt;
+      if(BENCH.blood) cells.forEach(([c,r,cc])=>setBloodCell(c,BENCH.dad[r],BENCH.mom[cc]));
+    };
+    return a;
+  };
+  grid.appendChild(document.createElement('div'));
+  mom.forEach((m,cc)=>grid.appendChild(mkAx(m,'mom',cc)));
+  for(let r=0;r<2;r++){
+    grid.appendChild(mkAx(dad[r],'dad',r));
+    for(let cc=0;cc<2;cc++){
+      const c=document.createElement('div'); c.className='bcell';
+      if(BENCH.blood){ setBloodCell(c,dad[r],mom[cc]); }
+      else{
+        const l=BENCH.t.L, cyc=[l+l, l+l.toLowerCase(), l.toLowerCase()+l.toLowerCase()];
+        let st=-1;
+        c.innerHTML='<span style="color:var(--faint); font-size:20px;">?</span>';
+        c.onclick=()=>{ sClick(); st=(st+1)%cyc.length; fillCell(c,cyc[st],BENCH.t); c.dataset.val=cyc[st]; };
+      }
+      cells.push(BENCH.blood?[c,r,cc]:c);
+      grid.appendChild(c);
+    }
+  }
+  body.appendChild(grid);
+  if(!BENCH.blood){
+    const clr=document.createElement('button'); clr.className='tinybtn'; clr.textContent='clear the boxes';
+    clr.onclick=()=>{ sClick(); grid.querySelectorAll('.bcell').forEach(c=>{ c.innerHTML='<span style="color:var(--faint); font-size:20px;">?</span>'; c.classList.remove('filled'); c.dataset.val=''; }); };
+    body.appendChild(clr);
+  }
+  const note=document.createElement('div'); note.id='benchNote';
+  note.innerHTML=BENCH.note||(BENCH.blood
+    ? 'Set each parent\'s two possible letters, then read the four outcomes. It never judges.'
+    : 'Tap a box to cycle its code. Build your prediction here before you commit. It never judges.');
+  body.appendChild(note);
+}
+function setBloodCell(c,dLetter,mLetter){
+  let g=dLetter+mLetter;
+  if(g[0]==='i') g=g[1]+g[0];               /* iA -> Ai, iB -> Bi */
+  else if(g[0]!==g[1] && g[1]!=='i') g=g.split('').sort().join('');  /* BA -> AB (co-dominant pair) */
+  c.innerHTML=`<div class="cgeno">${g.split('').map(ch=>`<span class="${ch===ch.toUpperCase()?'up':'lo'}">${ch}</span>`).join('')}</div><div class="btype">type ${bTypeOf(g)}</div>`;
+  c.classList.add('filled');
+}
+function initBench(){
+  const tab=document.createElement('div'); tab.id='benchTab'; tab.textContent='🧪 TEST BENCH';
+  const panel=document.createElement('div'); panel.id='benchPanel';
+  panel.innerHTML='<div class="benchHead"><span>🧪 TEST BENCH</span><button id="benchClose" title="Close">✕</button></div><div id="benchCtx"></div><div id="benchBody"></div>';
+  document.body.append(tab,panel);
+  tab.onclick=()=>{ sClick(); panel.classList.add('show'); renderBench(); };
+  document.getElementById('benchClose').onclick=()=>{ sClick(); panel.classList.remove('show'); };
+}
+
+/* Generic multiple-choice card set. items: [{h, ok, dead}] — ask: explicit question shown right above the cards */
+function choiceCards(items, onCorrect, onWrong, ask){
+  stage.querySelectorAll('.choiceWrap').forEach(e=>e.remove());
+  const outer=document.createElement('div'); outer.className='choiceWrap';
+  const ql=document.createElement('div'); ql.className='askLine';
+  ql.innerHTML=(ask||curAsk||'Choose one:');
+  outer.appendChild(ql);
+  const wrap=document.createElement('div'); wrap.className='choices';
+  let done=false;
+  items.forEach(it=>{
+    const c=document.createElement('div'); c.className='acard';
+    c.innerHTML=`<div class="lbl">${it.h}</div>`;
+    c.onclick=()=>{
+      if(done) return; sClick();
+      if(it.ok){
+        done=true; c.classList.add('correct'); sGood(); addScore(it.pts||2);
+        wrap.querySelectorAll('.acard').forEach(x=>{ if(x!==c) x.classList.add('dead'); });
+        onCorrect(c);
+      } else {
+        c.classList.add('wrong'); mistakes++; sBad();
+        if(onWrong) onWrong(c);
+        setTimeout(()=>c.classList.remove('wrong'),700);
+      }
+    };
+    wrap.appendChild(c);
+  });
+  outer.appendChild(wrap);
+  return outer;
+}
+
+/* ============================== LEVEL 1 — BRIEFING ============================== */
+function level1(){
+  setLevel(1); clearStage();
+  setMission('LEVEL 1 — <b>The Briefing</b>','Cambridge, England. 1952. Read your case file first.');
+  const card=document.createElement('div'); card.className='storyCard';
+  card.innerHTML=`<span class="em">📂</span>
+    <b>CASE FILE №51.</b> Gregor Mendel's rules of heredity are a century old — every living thing carries <i>two letters</i> for each trait, one from each parent, and his prediction squares work eerily well.<br><br>
+    But nobody — <i>nobody</i> — knows what these "letters" physically ARE. The prime suspect: a chemical called <b>DNA</b>, hidden inside chromosomes. Your job, Dr. Ming: master Mendel's machine, chase the molecule, and build the thing yourself.<br><br>
+    <span style="color:var(--dim); font-size:14px;">First — make sure Mendel's machine still works. Quick refresher, then we hunt.</span>`;
+  stage.appendChild(card);
+  levelUpBtn(l1_demo,'Refresher ➜');
+}
+function l1_demo(){
+  setLevel(1); clearStage();
+  const t=TRAITS.peaT;
+  benchSet(t,['T','t'],['T','t']);
+  setMission('REFRESHER — <b>Watch the Machine</b>','Two tall pea plants, both hiding a little t.');
+  stage.innerHTML=`
+    <div class="teach" style="max-width:640px;">The <b>code</b> (the letters) = <b>genotype</b>. What it <b>looks like</b> = <b>phenotype</b>.<br>
+    <b>T = tall</b> (big, dominant) · <b>t = short</b> (small, recessive — needs two to show).</div>
+    <div class="row">
+      <div class="parent"><div class="pemoji">${visOf('Tt',t,'timg-par')}</div>${genoHTML('Tt')}<div class="who">MOM · TALL</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">${visOf('Tt',t,'timg-par')}</div>${genoHTML('Tt')}<div class="who">DAD · TALL</div></div>
+    </div>`;
+  const sq=buildSquare(t,['T','t'],['T','t'],'auto');
+  stage.appendChild(sq.wrap);
+  setTimeout(()=>{
+    showBabies(sq.correct,t,()=>{
+      const teach=document.createElement('div'); teach.className='teach';
+      teach.innerHTML=`Three tall, one <b>short</b> — the famous <b>3 : 1</b>. Two tall parents CAN have a short baby when both hide a t.<br>That's the machine. Now prove your hands still work — three quick tasks, three brand-new traits.`;
+      stage.appendChild(teach);
+      levelUpBtn(l1_fill,'Task 1 of 3 ➜');
+    });
+  }, 320*4+500);
+}
+/* Refresher task generator: fill a 4-box square for a given cross. */
+function l1_task(t, momG, dadG, title, hint, okMsg, nextFn, nextLabel, momWho, dadWho){
+  setLevel(1); clearStage();
+  benchSet(t,[momG[0],momG[1]],[dadG[0],dadG[1]]);
+  setMission('REFRESHER — <b>'+title+'</b>', hint);
+  stage.innerHTML=`
+    <div class="row">
+      <div class="parent"><div class="pemoji">${visOf(momG,t,'timg-par')}</div>${genoHTML(momG)}<div class="who">${momWho}</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">${visOf(dadG,t,'timg-par')}</div>${genoHTML(dadG)}<div class="who">${dadWho}</div></div>
+    </div>`;
+  const sq=buildSquare(t,[momG[0],momG[1]],[dadG[0],dadG[1]],null,true);
+  stage.appendChild(sq.wrap);
+  const btn=document.createElement('button'); btn.className='bigbtn'; btn.textContent='✔ CHECK';
+  stage.appendChild(btn);
+  btn.onclick=()=>{
+    let empty=false, allGood=true;
+    sq.cells.forEach((cell,i)=>{
+      const val=normGeno(cell.dataset.val||'');
+      if(!val){ empty=true; return; }
+      const ok= val===sq.correct[i];
+      cell.classList.toggle('good',ok); cell.classList.toggle('bad',!ok);
+      if(!ok) allGood=false;
+    });
+    if(empty){ sBad(); say('Fill all four boxes first — tap a box to cycle its code.','bad'); return; }
+    if(allGood){
+      sGood(); addScore(3);
+      say(okMsg,'good');
+      levelUpBtn(nextFn,nextLabel);
+    } else {
+      mistakes++; sBad();
+      say('Red boxes are wrong — tap them to cycle to a different code.','bad');
+    }
+  };
+}
+function l1_fill(){
+  l1_task(TRAITS.gpig,'Bb','bb','Task 1 — Your Hands',
+    'New species, same machine: a <b>BLACK guinea pig (Bb)</b> × a <b>WHITE guinea pig (bb)</b>. Fill the square — tap a box to cycle its code: <b>BB → Bb → bb</b>, round and round.',
+    'Clean work — half black, half white. The machine runs on guinea pigs too.',
+    l1_fill2,'Task 2 of 3 ➜','MOM · BLACK','DAD · WHITE');
+}
+function l1_fill2(){
+  l1_task(TRAITS.peaR,'Rr','Rr','Task 2 — New Trait, Same Machine',
+    'Now <b>seed shape</b>: round (R) dominates wrinkled (r). Both parents round, both hiding an r (<b>Rr × Rr</b>). Fill all four boxes — one of them should surprise you.',
+    'There it is — three round, one wrinkled. Two round parents CAN make a wrinkled baby. Same 3:1, brand-new trait.',
+    l1_fill3,'Task 3 of 3 ➜','MOM · ROUND','DAD · ROUND');
+}
+function l1_fill3(){
+  l1_task(TRAITS.peaY,'YY','yy','Task 3 — Pure Lines',
+    'Back to <b>seed color</b> for the finale: a pure yellow line (<b>YY</b>) meets a pure green line (<b>yy</b>). Fill the square — predict the result before you tap.',
+    'All four identical — Yy, Yy, Yy, Yy. Every seed yellow, and not one of them pure like either parent. That\'s why breeders talk about keeping "pure lines".',
+    level2,'Open the pedigree files ➜','MOM · PURE YELLOW','DAD · PURE GREEN');
+}
+
+/* ============================== LEVEL 2 — PEDIGREES ============================== */
+/* node: {id, em, nm, fixedG?} — fixedG shown from the start; solved genotypes get set by questions */
+function pnodeHTML(n){ return `<div class="pnode" id="pn-${n.id}" ${n.hot?`data-hot="1"`:''}><span class="em">${n.em}</span><span class="nm">${n.nm}</span><span class="g">${n.fixedG||''}</span></div>`; }
+function setNodeG(id,g){ const el=document.getElementById('pn-'+id); if(!el) return; el.querySelector('.g').textContent=g; el.classList.add('solved'); }
+
+function level2(){
+  setLevel(2); clearStage();
+  setMission('LEVEL 2 — <b>The Pedigree Files</b>','Breeding records from the human files. This is where you earn the "detective" part of your job title.');
+  const teach=document.createElement('div'); teach.className='teach';
+  teach.innerHTML=`🕵️ A <b>pedigree</b> is a family tree with the codes hidden. Your skill: run the logic <i>backwards</i> — from what the children look like, deduce what the parents must be carrying.<br><span style="font-size:13px; color:var(--dim);">Remember: a recessive trait (two small letters) is a confession — it reveals exactly what it got from each parent.</span>`;
+  stage.appendChild(teach);
+  levelUpBtn(ped1_setup,'Case 1 of 2 ➜');
+}
+
+function ped1_setup(){
+  setLevel(2); clearStage();
+  setMission('CASE 1 — <b>The Impossible Child</b>','A family comes to your clinic. Something here should be impossible. It isn\'t.');
+  const tree=document.createElement('div'); tree.className='ptree';
+  tree.innerHTML=`
+    <div class="couple">${pnodeHTML({id:'dad',em:'👨',nm:'DAD · FREE'})}${pnodeHTML({id:'mom',em:'👩',nm:'MOM · FREE'})}</div>
+    <div class="sibline" style="--n:3"></div>
+    <div class="kids">
+      <div class="slot">${pnodeHTML({id:'k1',em:'🧑',nm:'KID 1 · FREE'})}</div>
+      <div class="slot">${pnodeHTML({id:'k2',em:'👧',nm:'KID 2 · FREE'})}</div>
+      <div class="slot">${pnodeHTML({id:'k3',em:'👦',nm:'KID 3 · ATTACHED',hot:1})}</div>
+    </div>`;
+  stage.appendChild(tree);
+  const note=document.createElement('div'); note.className='teach';
+  note.innerHTML=`In humans, <b>free earlobes (E)</b> are dominant; <b>attached earlobes (e)</b> are recessive.<br>
+  Both parents have <b>free</b> earlobes. Their youngest, Kid 3, has <b>attached</b> earlobes. Check your own earlobes in the camera — this trait is real and on your own face.`;
+  stage.appendChild(note);
+  levelUpBtn(ped1_q1,'Interrogate the family ➜');
+}
+function ped1_q1(){
+  benchSet(TRAITS.ear,['E','e'],['E','e']);
+  setMission('CASE 1 — <b>Question 1</b>','Kid 3 has attached earlobes — his code is <b style="color:var(--gold);">ee</b>. He got one little e from mom and one from dad. Both parents are FREE. So what are the parents\' codes?');
+  const q=choiceCards([
+    {h:'Dad <b>EE</b> · Mom <b>EE</b>'},
+    {h:'Dad <b>Ee</b> · Mom <b>Ee</b>', ok:1, pts:3},
+    {h:'Dad <b>EE</b> · Mom <b>ee</b>'},
+    {h:'Dad <b>ee</b> · Mom <b>ee</b>'},
+  ],()=>{
+    setNodeG('dad','Ee'); setNodeG('mom','Ee');
+    say('Exactly. A free parent carrying a hidden e — that\'s a <b style="color:var(--green);">carrier</b>. Both of them are.','good');
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Each parent is <b>Ee</b>: free on the outside, hiding one little e on the inside. The "impossible" child is the giveaway — a recessive trait always exposes its parents.`;
+    stage.appendChild(teach);
+    levelUpBtn(ped1_q2,'Follow-up question ➜');
+  },()=>{
+    say('Could THOSE parents hand an e to every child... including one who got TWO? Where do the two little e\'s come from?','bad');
+  });
+  stage.appendChild(q);
+}
+function ped1_q2(){
+  stage.querySelectorAll('.choiceWrap').forEach(e=>e.remove());
+  setMission('CASE 1 — <b>Question 2</b>','Kid 1 also has <b>free</b> earlobes. From parents Ee × Ee, what could Kid 1\'s code be?');
+  const q=choiceCards([
+    {h:'<b>EE</b> only'},
+    {h:'<b>Ee</b> only'},
+    {h:'<b>EE</b> or <b>Ee</b> — both possible', ok:1, pts:3},
+    {h:'<b>EE</b>, <b>Ee</b> or <b>ee</b> — any of them'},
+  ],()=>{
+    setNodeG('k1','EE or Ee'); setNodeG('k2','EE or Ee');
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Not ee — Kid 1 is free, and ee would be attached. So <b>EE or Ee</b>… and here\'s the pro detail: from Ee × Ee, the free children split <b>1 EE : 2 Ee</b> — so a free kid is <i>twice as likely</i> to be a carrier. Free looks identical; the code underneath is a lottery.`;
+    stage.appendChild(teach);
+    levelUpBtn(ped2_setup,'Case 2 — the cold one ➜');
+  },()=>{
+    say('He\'s FREE — could he be ee? And from Ee × Ee, what are the three possible free boxes?','bad');
+  });
+  stage.appendChild(q);
+}
+
+function ped2_setup(){
+  setLevel(2); clearStage();
+  benchSet(TRAITS.peak,['W','w'],['W','w']);
+  setMission('CASE 2 — <b>The Skipping Trait</b>','Three generations. The trait vanishes for a whole generation — then returns. Your file:');
+  const tree=document.createElement('div'); tree.className='ptree';
+  tree.innerHTML=`
+    <div class="couple toDad">${pnodeHTML({id:'gm',em:'👵',nm:'GRANDMA · STRAIGHT',fixedG:'ww'})}${pnodeHTML({id:'gf',em:'👴',nm:'GRANDPA · PEAK'})}</div>
+    <div class="downSpacer"></div>
+    <div class="couple">${pnodeHTML({id:'dad',em:'👨',nm:'DAD · PEAK',hot:1})}${pnodeHTML({id:'mom',em:'👩',nm:'MOM · PEAK',hot:1})}</div>
+    <div class="sibline" style="--n:1"></div>
+    <div class="kids"><div class="slot">${pnodeHTML({id:'kid',em:'🧒',nm:'KID · STRAIGHT',fixedG:'ww'})}</div></div>`;
+  stage.appendChild(tree);
+  const note=document.createElement('div'); note.className='teach';
+  note.innerHTML=`Same detective rule, <b>new trait</b>: a widow's peak (<b>W</b>) dominates a straight hairline (<b>w</b>). Check your own hairline in the camera — this one's on your own head.<br>
+  Grandma has a straight hairline — she's <b>ww</b>. Dad has a peak. Mom has a peak. Yet THEIR child is <b>ww</b>.<br>
+  <span style="font-size:13px; color:var(--dim);">Work the chain, link by link. Three questions.</span>`;
+  stage.appendChild(note);
+  levelUpBtn(ped2_q1,'Link 1 ➜');
+}
+function ped2_q1(){
+  setMission('CASE 2 — <b>Link 1: Grandma</b>','Grandma is <b style="color:var(--gold);">ww</b>. Every child she ever has gets one letter from her. Which one?');
+  const q=choiceCards([
+    {h:'<b>W</b> — the peak one'},
+    {h:'<b>w</b> — the straight one', ok:1, pts:2},
+    {h:'<b>Ww</b> — the whole pair'},
+    {h:'Random — 50/50 each time'},
+  ],()=>{
+    say('Right. She has nothing but w\'s to give.','good');
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`She's <b>ww</b> — every egg she produces carries <b>w</b>. No exceptions, no randomness. Dad therefore received a w from his mother as a <i>guaranteed fact</i>.`;
+    stage.appendChild(teach);
+    levelUpBtn(ped2_q2,'Link 2 ➜');
+  },()=>{
+    say('Look at her code: ww. Is there ANY big W in there to give away?','bad');
+  });
+  stage.appendChild(q);
+}
+function ped2_q2(){
+  stage.querySelectorAll('.choiceWrap').forEach(e=>e.remove());
+  setMission('CASE 2 — <b>Link 2: Dad</b>','Dad definitely got a <b>w</b> from Grandma. Dad has a PEAK. So Dad\'s full code is…');
+  const q=choiceCards([
+    {h:'<b>WW</b>'},
+    {h:'<b>Ww</b>', ok:1, pts:3},
+    {h:'<b>ww</b>'},
+    {h:'Impossible to say'},
+  ],()=>{
+    setNodeG('dad','Ww');
+    say('Case closed on Dad.','good');
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Peak on the outside + guaranteed w from Grandma = <b>Ww</b>. The same logic chains to his sister (your aunt): also <b>Ww</b>. The trait didn't vanish — it went <i>undercover</i> in both of them.`;
+    stage.appendChild(teach);
+    levelUpBtn(ped2_q3,'Link 3 ➜');
+  },()=>{
+    say('He got w from Grandma for sure. He has a peak — so what letter must his other one be?','bad');
+  });
+  stage.appendChild(q);
+}
+function ped2_q3(){
+  stage.querySelectorAll('.choiceWrap').forEach(e=>e.remove());
+  setMission('CASE 2 — <b>Link 3: Mom</b>','The kid is <b style="color:var(--gold);">ww</b> — one w from each parent. Dad is Ww, so he can hand over w. The second w must come from Mom. Mom has a PEAK. Her code?');
+  const q=choiceCards([
+    {h:'<b>WW</b>'},
+    {h:'<b>Ww</b>', ok:1, pts:3},
+    {h:'<b>ww</b>'},
+    {h:'<b>Ww</b> or <b>WW</b> — can\'t tell'},
+  ],()=>{
+    setNodeG('mom','Ww');
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Mom must carry a hidden w — she's <b>Ww</b>. Full chain: <b>Grandma ww → silent carriers Dad & Mom Ww → kid ww</b>. A trait can skip a generation without skipping a single molecule.<br><br>That's pedigree thinking: you just convicted three people of carrying a letter nobody could see. Next skill: turning the interrogation into an experiment.`;
+    stage.appendChild(teach);
+    levelUpBtn(level3,'The test cross ➜');
+  },()=>{
+    say('The kid got one w from Dad. The other w came from MOM. She has a peak — so what is she hiding?','bad');
+  });
+  stage.appendChild(q);
+}
+/* ============================== LEVEL 3 — TEST CROSS ============================== */
+function level3(){
+  setLevel(3); clearStage();
+  setMission('LEVEL 3 — <b>The Test Cross</b>','A breeder walks in with a problem that can\'t be solved by looking.');
+  const teach=document.createElement('div'); teach.className='teach';
+  teach.innerHTML=`A black guinea pig sits on the table. Black (<b>B</b>) dominates white (<b>b</b>) — so a black pig is <b>BB</b> or <b>Bb</b>. They look <i>identical</i>. The breeder must know which, before selling breeding rights.<br><br>You can't X-ray a genotype. So you make the animal <b>confess</b> — with an experiment.`;
+  stage.appendChild(teach);
+  levelUpBtn(tc_setup,'Design the experiment ➜');
+}
+let tcPartner=null;
+function tc_setup(){
+  const t=TRAITS.gpig;
+  setMission('TEST CROSS — <b>Choose the Witness</b>','You may breed this black pig (BB or Bb — unknown) with ONE partner. Whom do you pick to expose the truth?');
+  benchSet(t,['B','b'],['b','b'],false,'Try the suspect as BB, then as Bb — watch how the babies change. That difference IS the experiment.');
+  stage.querySelectorAll('.choiceWrap,.choices,.teach,.bigbtn.next,.babies').forEach(e=>e.remove());
+  const row=document.createElement('div'); row.className='row';
+  row.innerHTML=`<div class="parent"><div class="pemoji">${visOf('BB',t,'timg-par')}</div><div class="who">THE SUSPECT</div><div style="font-size:22px;font-weight:800;color:var(--gold);">B?</div></div>`;
+  stage.appendChild(row);
+  const q=choiceCards([
+    {h:'A WHITE pig<br><b>bb</b>', ok:1},
+    {h:'A BLACK pig<br><b>BB</b>'},
+    {h:'A BLACK pig<br><b>Bb</b>'},
+  ],()=>{
+    tcPartner=q.querySelector('.correct b').textContent.trim();
+    tc_breed();
+  },()=>{
+    say('Think: what result would TELL you something? You need a partner whose babies look different depending on the answer.','bad');
+  });
+  stage.appendChild(q);
+}
+function tc_breed(){
+  const t=TRAITS.gpig;
+  setMission('TEST CROSS — <b>Run It</b>','You chose a <b style="color:var(--gold);">'+tcPartner+'</b> partner. The babies are coming…');
+  benchSet(t,['B','b'],tcPartner==='bb'?['b','b']:(tcPartner==='BB'?['B','B']:['B','b']),false);
+  stage.querySelectorAll('.choiceWrap,.choices,.bigbtn.next').forEach(e=>e.remove());
+  const suspect='Bb'; /* this time, the unknowable truth: the pig IS Bb */
+  const babies=crossBabies(tcPartner,suspect);
+  stage.insertAdjacentHTML('beforeend',`<div class="row">
+      <div class="parent"><div class="pemoji">${visOf('BB',t,'timg-par')}</div><div class="who">SUSPECT · B?</div></div>
+      <div class="cross">×</div>
+      <div class="parent"><div class="pemoji">${visOf(tcPartner,t,'timg-par')}</div>${genoHTML(tcPartner)}<div class="who">PARTNER</div></div>
+    </div>`);
+  showBabies(babies,t,()=>{
+    const whites=babies.filter(b=>!isDom(b)).length;
+    const teach=document.createElement('div'); teach.className='teach';
+    if(tcPartner==='bb'){
+      teach.innerHTML=`Look at that — <b>${whites} white baby${whites===1?'':'ies'}</b> out of 4! White babies are <b>bb</b> — and the partner can only give b. So who handed out those little b's?`;
+    } else if(tcPartner==='BB'){
+      teach.innerHTML=`All black. Hmm. But wait — a <b>BB</b> partner gives a big B to every baby… so the babies would be black <i>no matter what the suspect is</i>. This test can't tell you anything.`;
+    } else {
+      teach.innerHTML=whites>0
+        ? `A white baby appeared! Only possible if the suspect carries a hidden b.`
+        : `All black — but a Bb partner could just get lucky. Messy witness either way.`;
+    }
+    stage.appendChild(teach);
+    tc_interpret();
+  });
+}
+function tc_interpret(){
+  setMission('TEST CROSS — <b>The Verdict</b>','So — what does this experiment prove?');
+  const correct = tcPartner==='bb';
+  const items = correct
+    ? [{h:'The suspect is <b>BB</b>'},{h:'The suspect is <b>Bb</b>', ok:1, pts:3},{h:'Still impossible to say'}]
+    : [{h:'The suspect is <b>BB</b>'},{h:'The suspect is <b>Bb</b>'},{h:'This experiment can\'t decide it either way', ok:1, pts:3}];
+  const q=choiceCards(items,()=>{
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML = correct
+      ? `White babies = <b>bb</b> = one b from each parent. The partner only gives b — so the suspect confessed: <b>Bb</b>.<br>The trick has a name — a <b>test cross</b>: cross with the double-recessive (<b>bb</b>) and let the babies do the talking.`
+      : `Exactly — a BB or Bb partner never makes a white baby either way, so the result looks the same in both cases. Useless witness.<br>The classic test cross is with the double-recessive (<b>bb</b>): white babies appear ONLY if the suspect hides a b.`;
+    stage.appendChild(teach);
+    levelUpBtn(tc_plan,'One harder problem ➜');
+  },()=>{
+    say('White babies are bb — where did their little b\'s come from?','bad');
+  });
+  stage.appendChild(q);
+}
+function tc_plan(){
+  setMission('TEST CROSS — <b>The Planning Problem</b>','New client: a YELLOW pea plant, <b>YY or Yy</b> — unknown. She wants a test that gives a CLEAR answer <i>no matter which one it is</i>. Pick the test partner:');
+  benchSet(TRAITS.peaY,['Y','y'],['y','y'],false,'Set the suspect\'s letters to YY and read the outcomes — then to Yy. A good test gives DIFFERENT answers for the two cases.');
+  const q=choiceCards([
+    {h:'Yellow <b>YY</b>'},
+    {h:'Yellow <b>Yy</b>'},
+    {h:'Green <b>yy</b>', ok:1, pts:3},
+  ],()=>{
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Green <b>yy</b> is the only reliable witness:<br>
+    · Suspect YY → YY × yy → <b>all yellow</b><br>
+    · Suspect Yy → Yy × yy → <b>half green</b><br>
+    Different predictions for each case = a real test. Any partner carrying a big Y could paint everything yellow and tell you nothing.`;
+    stage.appendChild(teach);
+    levelUpBtn(tc_twist,'The twist ➜');
+  },()=>{
+    say('Ask: if the plant is YY, what do I see? If it\'s Yy, what do I see? You need the two answers to LOOK different.','bad');
+  });
+  stage.appendChild(q);
+}
+function tc_twist(){
+  setMission('TEST CROSS — <b>The Twist</b>','You test your yellow plant against green (yy)… and all 4 babies come out <b>yellow</b>.');
+  const q=choiceCards([
+    {h:'It must be <b>YY</b> — proved', ok:1, pts:3},
+    {h:'It must be <b>Yy</b> — bad luck for me'},
+    {h:'The test is broken'},
+  ],()=>{
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Careful! If the plant is <b>Yy</b>, each baby still has a 50% shot at yellow — four yellows in a row happens about <b>1 time in 16</b>. Possible, just unlucky.<br><br>So one litter of four proves nothing. Breed <b>more</b> — twenty yellows in a row, and the "Yy" explanation gets very hard to believe. In science, certainty is a numbers game.`;
+    stage.appendChild(teach);
+    levelUpBtn(level4,'File 4: the blood types ➜');
+  },()=>{
+    say('If the plant were Yy, could luck give it 4 yellow babies? What are the odds of four heads in a row?','bad');
+  },'All four babies came out yellow. What does that prove?');
+  stage.appendChild(q);
+}
+
+/* ============================== LEVEL 4 — BLOOD TYPES (three alleles) ============================== */
+function bTypeOf(g){
+  if(g==='AA'||g==='Ai') return 'A';
+  if(g==='BB'||g==='Bi') return 'B';
+  if(g==='AB') return 'AB';
+  return 'O';
+}
+function level4(){
+  setLevel(4); clearStage();
+  benchSet(null,['A','i'],['B','i'],true,'Two alleles per parent, cycling A → B → i. Set the parents\' letters and the four outcomes combine by themselves.');
+  setMission('LEVEL 4 — <b>The Blood File</b>','You met Karl Landsteiner in your Medical Moments case — A, B, AB, O, safe transfusions. Now his discovery gets weird.');
+  const card=document.createElement('div'); card.className='storyCard';
+  card.innerHTML=`<span class="em">🩸</span>
+    Blood doesn't follow Mendel's tidy two-letter rule. There are <b>THREE letters</b> floating in the population: <b>A</b>, <b>B</b>, and <b>i</b>.<br><br>
+    · <b>A and B are co-dominant</b> — neither wins. An <b>AB</b> person shows BOTH at once.<br>
+    · <b>i is recessive</b> — it only shows when it's alone: <b>ii = type O</b>.<br><br>
+    <span style="color:var(--dim); font-size:14px;">So: AA or Ai → type A · BB or Bi → type B · AB → type AB · ii → type O. Two different codes, same blood type — sound familiar?</span>`;
+  stage.appendChild(card);
+  levelUpBtn(bt_q1,'Quick calibration ➜');
+}
+function bt_q1(){
+  setMission('BLOOD — <b>Calibration</b>','Code → type. What blood type is <b style="color:var(--gold);">Bi</b>?');
+  const q=choiceCards([
+    {h:'Type <b>B</b>', ok:1, pts:2},
+    {h:'Type <b>AB</b>'},
+    {h:'Type <b>O</b>'},
+    {h:'Type <b>A</b>'},
+  ],()=>{
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Big B shows itself — <b>type B</b>. But the hidden i is still in there, ready to surprise the next generation.`;
+    stage.appendChild(teach);
+    levelUpBtn(bt_ward,'To the maternity ward ➜');
+  },()=>{
+    say('The big letter shows. What\'s the big letter in Bi?','bad');
+  });
+  stage.appendChild(q);
+}
+let wardSel={baby:null,couple:null};
+const WARD={
+  couples:[
+    {id:'c1', nm:'THE OHS', d:'Both parents type O', g:'ii × ii', can:['O']},
+    {id:'c2', nm:'AB × O', d:'One parent AB, one type O', g:'AB × ii', can:['A','B']},
+    {id:'c3', nm:'A × B', d:'Both carriers: Ai × Bi', g:'Ai × Bi', can:['A','B','AB','O']},
+  ],
+  babies:[
+    {id:'b1', t:'AB'},{id:'b2', t:'B'},{id:'b3', t:'O'},
+  ],
+  map:{b1:'c3', b2:'c2', b3:'c1'},
+};
+function bt_ward(){
+  setLevel(4);
+  setMission('BLOOD — <b>The Maternity Ward Mix-Up</b>','Three couples, three newborns, one exhausted nurse — the name tags fell off. Match each baby to the only couple that COULD have had it. Tap a baby, then a couple.');
+  benchSet(null,['A','i'],['B','i'],true,'The wildcard cross (Ai × Bi) makes all four types. Use the bench to check what each couple can — and CANNOT — make.');
+  clearStage();
+  wardSel={baby:null,couple:null}; WARD._placed={};
+  const wrap=document.createElement('div');
+  wrap.innerHTML=`
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:6px;">
+      <div><div class="sideTitle">NEWBORNS</div><div id="wardBabies" style="display:flex; flex-direction:column; gap:10px;"></div></div>
+      <div><div class="sideTitle">COUPLES</div><div id="wardCouples" style="display:flex; flex-direction:column; gap:10px;"></div></div>
+    </div>`;
+  stage.appendChild(wrap);
+  const bw=wrap.querySelector('#wardBabies'), cw=wrap.querySelector('#wardCouples');
+  WARD.babies.forEach(b=>{
+    const el=document.createElement('div'); el.className='acard'; el.dataset.id=b.id; el.style.textAlign='center';
+    el.innerHTML=`<div class="lbl">👶 Baby <b>${b.id.slice(1)}</b><br>blood type <b style="color:var(--gold); font-size:18px;">${b.t}</b></div>`;
+    el.onclick=()=>{ sClick(); wardSel.baby=b.id;
+      bw.querySelectorAll('.acard').forEach(x=>x.style.borderColor=x===el?'var(--gold)':'var(--line)'); };
+    bw.appendChild(el);
+  });
+  WARD.couples.forEach(c=>{
+    const el=document.createElement('div'); el.className='acard'; el.dataset.id=c.id; el.style.textAlign='center';
+    el.innerHTML=`<div class="lbl" style="font-size:13px;"><b>${c.nm}</b><br>${c.d}<br><span style="color:var(--dim)">${c.g}</span><br><span class="placed" style="color:var(--gold); font-weight:700;"></span></div>`;
+    el.onclick=()=>{
+      sClick(); wardSel.couple=c.id;
+      if(!wardSel.baby){ say('Pick a BABY first, then a couple.','bad'); return; }
+      /* place */
+      WARD._placed[wardSel.baby]=wardSel.couple;
+      const bEl=bw.querySelector(`.acard[data-id="${wardSel.baby}"]`);
+      /* clear previous placement of this baby */
+      cw.querySelectorAll('.placed').forEach(p=>{ if(p.textContent==='← Baby '+wardSel.baby.slice(1)) p.textContent=''; });
+      el.querySelector('.placed').textContent='← Baby '+wardSel.baby.slice(1);
+      bEl.style.opacity=.55;
+      wardSel={baby:null,couple:null};
+      cw.querySelectorAll('.acard').forEach(x=>x.style.borderColor='var(--line)');
+      bw.querySelectorAll('.acard').forEach(x=>x.style.borderColor='var(--line)');
+    };
+    cw.appendChild(el);
+  });
+  const check=document.createElement('button'); check.className='bigbtn'; check.textContent='✔ CHECK THE WARD';
+  check.onclick=wardCheck;
+  stage.appendChild(check);
+  const fb=document.createElement('div'); fb.id='wardFb';
+  fb.style.cssText='text-align:center; min-height:24px; font-weight:600; margin-top:10px; font-size:14px;';
+  stage.appendChild(fb);
+}
+function wardCheck(){
+  const count=Object.keys(WARD._placed).length;
+  const fb=stage.querySelector('#wardFb');
+  if(count<3){ sBad(); fb.style.color='var(--red)'; fb.textContent='Place all three babies first!'; return; }
+  const allRight=Object.entries(WARD._placed).every(([b,c])=>WARD.map[b]===c);
+  if(allRight){
+    sGood(); addScore(4);
+    fb.style.color='var(--green)';
+    fb.innerHTML='✔ All three matched! Now — WHY? Read the reasoning.';
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`
+      · <b>The Ohs (ii × ii)</b> can only make ii babies → only type O. That's Baby 3 — guaranteed.<br>
+      · <b>AB × O</b>: the AB parent gives A or B; the O parent gives only i → babies are <b>Ai (type A)</b> or <b>Bi (type B)</b> — never O, never AB. Baby 2 (type B).<br>
+      · <b>Ai × Bi</b> — the wildcard cross: all four types possible. Baby 1 (AB).`;
+    stage.appendChild(teach);
+    levelUpBtn(bt_impossible,'The impossible baby ➜');
+  } else {
+    sBad(); fb.style.color='var(--red)';
+    fb.textContent='✖ At least one baby is with an impossible family. Think: which types can each couple NOT make?';
+  }
+}
+function bt_impossible(){
+  setMission('BLOOD — <b>The Impossible Baby</b>','Now the emergency case: a mother is type <b>AB</b>. She claims her baby — type <b>O</b> — is hers. Possible?');
+  benchSet(null,['A','B'],['i','i'],true,'AB parent on the left, O parent on the right. Can a box come out ii?');
+  const q=choiceCards([
+    {h:'Yes — AB parents can have O children'},
+    {h:'No — impossible. The hospital should investigate.', ok:1, pts:3},
+    {h:'Yes, but only if the father is type O'},
+  ],()=>{
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`An AB mother hands every child an <b>A or a B</b> — never i. Her child MUST be A, B, or AB. Type O (ii) is impossible.<br><br>This is exactly why blood types were courtroom evidence before DNA testing: some combinations are genetic alibis. (Caveat for real life: vanishingly rare exceptions exist. For this lab — impossible.)`;
+    stage.appendChild(teach);
+    levelUpBtn(bt_impossible2,'One more emergency ➜');
+  },()=>{
+    say('What letters CAN an AB mother give? What letters does an O baby need?','bad');
+  });
+  stage.appendChild(q);
+}
+function bt_impossible2(){
+  setMission('BLOOD — <b>Second Emergency</b>','A man is type <b>O</b>. A child is type <b>AB</b>. He says "I cannot be the father." Is he right?');
+  benchSet(null,['i','i'],['A','B'],true,'O parent on the left, AB on the right. Can a box come out AB?');
+  const q=choiceCards([
+    {h:'Yes — impossible', ok:1, pts:3},
+    {h:'No — O fathers can have AB children'},
+  ],()=>{
+    const teach=document.createElement('div'); teach.className='teach';
+    teach.innerHTML=`Right — an AB child needs an <b>A and a B</b>. An O father (ii) can only hand over <b>i</b>. Can't be his — in Mendel's world.<br><br>Three alleles, co-dominance, impossible babies — you just handled the messiest inheritance file in the cabinet. Now: TWO traits at once.`;
+    stage.appendChild(teach);
+    levelUpBtn(level5,'The 16-box monster ➜');
+  },()=>{
+    say('The AB child needs A from somewhere and B from somewhere. What can an ii father give?','bad');
+  });
+  stage.appendChild(q);
+}
+
+/* ============================== LEVEL 5 — DIHYBRID (16-box) ============================== */
+function level5(){
+  setLevel(5); clearStage();
+  setMission('LEVEL 5 — <b>The 16-Box Monster</b>','Mendel didn\'t stop at one trait. Neither do you.');
+  const teach=document.createElement('div'); teach.className='teach';
+  teach.innerHTML=`Two traits at once, on different chromosomes — each inherited <i>independently</i>:<br>
+  · Seed color: <b>Y = yellow</b>, y = green<br>· Seed shape: <b>R = round</b>, r = wrinkled<br><br>
+  A plant coded <b>RrYy</b> makes four kinds of gametes: <b>RY, Ry, rY, ry</b>. Both parents do. That's a <b>4 × 4 square — 16 boxes</b>.`;
+  stage.appendChild(teach);
+  levelUpBtn(dih_fill,'Build the monster ➜');
+}
+function dih_fill(){
+  setMission('16-BOX — <b>RrYy × RrYy</b>','Sixteen boxes, filling one by one. Then you count.');
+  clearStage();
+  stage.innerHTML=`<div class="teach" style="max-width:600px;">Each parent gives one R/r <i>and</i> one Y/y. Row headers = dad's four combos, column headers = mom's.</div>`;
+  const moms=['RY','Ry','rY','ry'], dads=['RY','Ry','rY','ry'];
+  const wrap=document.createElement('div');
+  wrap.style.cssText='display:grid; grid-template-columns:44px repeat(4,64px); grid-auto-rows:64px; gap:5px; justify-content:center; margin:12px 0;';
+  const ax=(s)=>{ const d=document.createElement('div'); d.textContent=s;
+    d.style.cssText='display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;color:var(--gold);background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);border-radius:8px;'; return d; };
+  wrap.appendChild(document.createElement('div'));
+  moms.forEach(m=>wrap.appendChild(ax(m)));
+  const cells=[];
+  dads.forEach(d=>{
+    wrap.appendChild(ax(d));
+    moms.forEach(m=>{
+      const c=document.createElement('div');
+      const geno=normGeno(d[0]+m[0])+' '+normGeno(d[1]+m[1]);
+      c.style.cssText='display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--dim);background:var(--panel2);border:1px solid var(--line);border-radius:8px;opacity:0;transform:scale(.5);transition:all .25s;';
+      c.textContent=geno;
+      cells.push(c); wrap.appendChild(c);
+    });
+  });
+  stage.appendChild(wrap);
+  cells.forEach((c,i)=>setTimeout(()=>{ c.style.opacity=1; c.style.transform='scale(1)'; }, 120*i+300));
+  setTimeout(()=>{
+    const t=document.createElement('div'); t.className='teach';
+    t.innerHTML=`Sixteen boxes. Now the counting — the breeder's shortcut: <b>each trait splits independently</b>. Green = 1/4, wrinkled = 1/4, so wrinkled-AND-green = 1/4 × 1/4.`;
+    stage.appendChild(t);
+    levelUpBtn(dih_q1,'Count with me ➜');
+  }, 120*16+700);
+}
+function dih_q1(){
+  setMission('16-BOX — <b>Count 1</b>','Out of the 16 boxes: how many are <b>wrinkled AND green</b> (rryy)?');
+  const q=choiceCards([
+    {h:'<span class="big">1</span>', ok:1, pts:3},
+    {h:'<span class="big">2</span>'},
+    {h:'<span class="big">4</span>'},
+    {h:'<span class="big">9</span>'},
+    {h:'<span class="big">16</span>'},
+  ],()=>{
+    sGood();
+    say('Exactly — 1/4 × 1/4 = 1 in 16. Only one box in the whole grid is rryy.','good');
+    levelUpBtn(dih_q2,'Count 2 ➜');
+  },()=>{
+    say('Count only boxes with rr — then among them, yy. Or multiply the two chances.','bad');
+  });
+  stage.appendChild(q);
+}
+function dih_q2(){
+  setMission('16-BOX — <b>Count 2</b>','The famous one. How many of 16 are <b>round AND yellow</b> (R_ Y_)?');
+  const q=choiceCards([
+    {h:'<span class="big">3</span>'},{h:'<span class="big">6</span>'},
+    {h:'<span class="big">9</span>', ok:1, pts:3},{h:'<span class="big">12</span>'},
+  ],()=>{
+    sGood();
+    const t=document.createElement('div'); t.className='teach';
+    t.innerHTML=`Nine. The full count: <b>9 round yellow : 3 round green : 3 wrinkled yellow : 1 wrinkled green</b> — the <b>9:3:3:1</b>, the most famous ratio in all of genetics, hiding in a 4×4 grid.<br><br>Mendel counted it in real garden dirt, plant by plant, for years. You just read it off a square.`;
+    stage.appendChild(t);
+    levelUpBtn(level6,'New evidence arrives ➜');
+  },()=>{
+    say('Round = 3/4 of 16 is 12… but they must ALSO be yellow. Or just count the grid: how many boxes have at least one R and one Y?','bad');
+  });
+  stage.appendChild(q);
+}
+
+/* ============================== LEVEL 6 — CHARGAFF'S DATA ============================== */
+const CHARGAFF=[
+  {sp:'Human', a:30.9,t:29.4,g:19.9,c:19.8},
+  {sp:'Chicken', a:28.8,t:29.2,g:20.5,c:21.5},
+  {sp:'Wheat', a:27.3,t:27.1,g:22.7,c:22.8},
+  {sp:'E. coli (bacterium)', a:24.7,t:23.6,g:26.0,c:25.7},
+  {sp:'Tuberculosis bacterium', a:15.1,t:14.6,g:34.9,c:35.4},
+];
+function level6(){
+  setLevel(6); clearStage();
+  setMission('LEVEL 6 — <b>The New Clue</b>','A parcel arrives from New York. Dr. Erwin Chargaff measured the four chemicals inside DNA — in five very different creatures.');
+  const card=document.createElement('div'); card.className='storyCard';
+  card.innerHTML=`<span class="em">✉️</span>
+    DNA's four chemicals — the <b>bases</b>: <b>A</b>denine, <b>T</b>hymine, <b>G</b>uanine, <b>C</b>ytosine. Chargaff measured how much of each lives in each creature's DNA.<br><br>
+    His numbers are below. <i>You</i> are the detective now: find the pattern Chargaff found. The same pattern hides in every row.`;
+  stage.appendChild(card);
+  levelUpBtn(ch_show,'Open the data ➜');
+}
+function ch_show(){
+  setMission('CHARGAFF\'S DATA — <b>Stare At It</b>','Percent of each base in each creature\'s DNA. Real data, simplified to one decimal.');
+  clearStage();
+  const tbl=document.createElement('table'); tbl.className='dataTable';
+  tbl.innerHTML=`<tr><th>Creature</th><th>% A</th><th>% T</th><th>% G</th><th>% C</th></tr>`+
+    CHARGAFF.map(r=>`<tr><td style="text-align:left;">${r.sp}</td><td class="a">${r.a}</td><td class="t">${r.t}</td><td class="g">${r.g}</td><td class="c">${r.c}</td></tr>`).join('');
+  stage.appendChild(tbl);
+  levelUpBtn(ch_q1,'Name the pattern ➜');
+}
+function ch_q1(){
+  setMission('CHARGAFF\'S DATA — <b>Name the Pattern</b>','Every creature is different. Yet every row obeys the same hidden rule. What is it?');
+  const q=choiceCards([
+    {h:'All species have identical DNA — the numbers only look different'},
+    {h:'<b>A matches T</b>, and <b>G matches C</b> — in every species', ok:1, pts:4},
+    {h:'<b>A matches G</b>, and <b>T matches C</b>'},
+    {h:'No pattern — each species is random'},
+  ],()=>{
+    const t=document.createElement('div'); t.className='teach';
+    t.innerHTML=`Look at the rows again: A and T are always near-<i>twins</i> (30.9 & 29.4 … 15.1 & 14.6). Same for G and C. Different species, same pairing law.<br><br><b>Chargaff's rules:</b> in DNA, <b>A = T</b> and <b>G = C</b> — always, everywhere. Whatever DNA's shape is, A's and T's come in matched sets. Like rungs of a ladder: where one side has A, the other has T.`;
+    stage.appendChild(t);
+    levelUpBtn(ch_q2,'Use the rule ➜');
+  },()=>{
+    say('Compare column A with column T in each row. Then column G with column C.','bad');
+  });
+  stage.appendChild(q);
+}
+function ch_q2(){
+  setMission('CHARGAFF\'S DATA — <b>Use the Rule</b>','A new creature is discovered. Its DNA: <b>22% A</b> and <b>26% G</b>. Quick — what are T and C?');
+  const q=choiceCards([
+    {h:'T = 11% · C = 13%'},
+    {h:'T = 22% · C = 26%', ok:1, pts:3},
+    {h:'T = 26% · C = 22%'},
+    {h:'Impossible to know'},
+  ],()=>{
+    const t=document.createElement('div'); t.className='teach';
+    t.innerHTML=`A pairs with T (so 22%), G pairs with C (so 26%) — and 22+22+26+26 lands near 100; the gap is rounding in the real data.<br><br>This is the clue Watson & Crick would later call the key: the rungs of the DNA ladder are <b>letter pairs</b> — A with T, G with C. Time to build the thing.`;
+    stage.appendChild(t);
+    levelUpBtn(level7,'Build the helix ➜');
+  },()=>{
+    say('A\'s partner is…? G\'s partner is…?','bad');
+  });
+  stage.appendChild(q);
+}
+
+/* ============================== LEVEL 7 — BUILD THE HELIX ============================== */
+const PAIR={A:'T',T:'A',G:'C',C:'G'};
+function level7(){
+  setLevel(7); clearStage();
+  setMission('LEVEL 7 — <b>Build the Helix</b>','Cambridge, spring 1953. Watson is cutting cardboard. You have better tools.');
+  const teach=document.createElement('div'); teach.className='teach';
+  teach.innerHTML=`Final assembly. You know the pairing law (<b>A–T, G–C</b>). Here is one strand of a DNA segment — seven bases long.<br><b>Step 1:</b> build its perfect partner, letter by letter. Wrong letters get rejected at the door.`;
+  stage.appendChild(teach);
+  levelUpBtn(helix_pairs,'Start pairing ➜');
+}
+function helix_pairs(){
+  setMission('THE HELIX — <b>Step 1: The Partner Strand</b>','Each base on top needs its partner below. TAP each tile to cycle A → T → G → C until every slot holds your answer — then press STRAND COMPLETE.');
+  clearStage();
+  const seq=['A','T','G','C','T','A','G'];
+  const row=document.createElement('div'); row.className='pairRow';
+  const mates=[];
+  const ORDER=['A','T','G','C'];
+  seq.forEach((b)=>{
+    const slot=document.createElement('div'); slot.className='pairSlot';
+    slot.innerHTML=`<div class="tile fixed" data-b="${b}">${b}</div><div class="bond"></div>`;
+    const m=document.createElement('div'); m.className='tile mate'; m.textContent='?';
+    m.onclick=()=>{
+      if(m.dataset.lock) return; sClick();
+      const cur=m.dataset.cur||'';
+      const nxt=ORDER[(ORDER.indexOf(cur)+1)%4];
+      m.dataset.cur=nxt; m.textContent=nxt;
+      m.classList.remove('ok','no');
+    };
+    mates.push(m);
+    slot.appendChild(m);
+    row.appendChild(slot);
+  });
+  stage.appendChild(row);
+  const check=document.createElement('button'); check.className='bigbtn'; check.textContent='✔ STRAND COMPLETE';
+  check.onclick=()=>{
+    let allOk=true, anyEmpty=false;
+    mates.forEach((m,i)=>{
+      const want=PAIR[seq[i]], got=m.dataset.cur||'';
+      if(!got) anyEmpty=true;
+      if(got && got===want){ m.classList.add('ok'); m.dataset.lock=1; }
+      else if(got){ m.classList.add('no'); allOk=false; }
+      else allOk=false;
+    });
+    if(allOk && !anyEmpty){
+      sGood(); addScore(8);
+      mates.forEach(m=>m.classList.add('ok'));
+      say('Perfect partner strand. And notice — you could rebuild the top strand from the bottom one. That\'s exactly how DNA copies itself.','good');
+      const tt=document.createElement('div'); tt.className='teach';
+      tt.innerHTML=`Each letter <i>predicts</i> its partner: A demands T, G demands C. Zip the strands apart, and each one is a template for a brand-new partner. Watson & Crick saw this instantly — it explained how life copies its own recipe.`;
+      stage.appendChild(tt);
+      levelUpBtn(helix_ladder,'Step 2: the molecule ➜');
+    } else {
+      mistakes++; sBad();
+      say(anyEmpty
+        ? 'Some slots are still empty — cycle every tile to a letter, then confirm.'
+        : 'Red letters are wrong — tap them to cycle to a different letter, then confirm again. Green ones are locked in.','bad');
+    }
+  };
+  stage.appendChild(check);
+}
+function helix_ladder(){
+  setMission('THE HELIX — <b>Step 2: The Molecule</b>','One click and your ladder becomes the real thing — in 3D. Drag it to tilt it. Then take it apart with the labels.');
+  clearStage();
+  const stageWrap=document.createElement('div'); stageWrap.className='helixStage';
+  const tilt=document.createElement('div'); tilt.className='modelTilt';
+  const spin=document.createElement('div'); spin.className='modelSpin';
+  tilt.appendChild(spin); stageWrap.appendChild(tilt); stage.appendChild(stageWrap);
+
+  const N=12, R=86, STEP=34, Y0=-(N-1)*STEP/2;
+  const pat=['A','T','G','C','T','A','G','C','A','T','C','G'];
+  const COL={A:'var(--up)',T:'#ff9de2',G:'#9dc9ff',C:'var(--green)'};
+  const parts=[];
+  const mkChip=(letter,left)=>`<div class="mchip" style="left:${left}px; border-color:${COL[letter]}; color:${COL[letter]};">${letter}</div><div class="mchip back" style="left:${left}px; border-color:${COL[letter]}; color:${COL[letter]};">${letter}</div>`;
+  for(let i=0;i<N;i++){
+    const a=i*36, b=pat[i], mate=PAIR[b];
+    const r=document.createElement('div'); r.className='mrung';
+    r.style.transform=`rotateY(${a}deg)`; r.style.top=(Y0+i*STEP)+'px';
+    r.innerHTML=`<div class="mbar ${b==='G'?'gc':''}"></div>${mkChip(b,-99)}${mkChip(mate,73)}<div class="sugar"></div><div class="sugar r"></div>`;
+    spin.appendChild(r); parts.push(r);
+    [a+90, a+270].forEach(ang=>{
+      const s=document.createElement('div'); s.className='phos';
+      s.style.transform=`rotateY(${ang}deg) translateZ(${R}px)`;
+      s.style.top=(Y0+i*STEP+STEP/2-7.5)+'px';
+      spin.appendChild(s); parts.push(s);
+    });
+  }
+  parts.forEach(p=>{ p.style.opacity=0; p.style.transition='opacity .35s'; });
+
+  /* drag to tilt */
+  let rx=8, dragging=false, startY=0, startRx=8;
+  tilt.style.transform=`rotateX(${rx}deg)`;
+  stageWrap.addEventListener('pointerdown',e=>{ dragging=true; startY=e.clientY; startRx=rx; stageWrap.setPointerCapture(e.pointerId); });
+  stageWrap.addEventListener('pointermove',e=>{ if(!dragging) return; rx=Math.max(-70,Math.min(70,startRx+(e.clientY-startY)*.25)); tilt.style.transform=`rotateX(${rx}deg)`; });
+  stageWrap.addEventListener('pointerup',()=>{ dragging=false; });
+
+  const annoRow=document.createElement('div'); annoRow.className='annoRow';
+  const cap=document.createElement('div'); cap.id='helixCap';
+  cap.textContent='🟡 gold knobs = sugar · 🟢 teal beads = phosphate · colored bars = the base pairs holding the two strands together';
+  const ANNOS=[
+    {k:'lit-bk', t:'🍬 Sugar-phosphate backbone', d:'The two twisting rails. Each rail is the SAME unit repeated millions of times: a sugar (gold) hooked to a phosphate (teal). Boring chemistry, critical job — the rails protect the letters and give the molecule its shape.'},
+    {k:'lit-bp', t:'🔤 Base pairs — the rungs', d:'Every rung is two letters holding hands: A with T, G with C — Chargaff\'s rule made visible, and your Step 1 partner strand built into a molecule. The ORDER of the letters along the ladder is the recipe for you.'},
+    {k:'lit-bd', t:'💠 Hydrogen bonds', d:'The weak glue between the paired letters. Weak ON PURPOSE: when a cell copies its DNA, the bonds unzip like a zipper, each strand rebuilds its partner — exactly what you proved when you completed the strand. Strong glue would make life un-copyable.'},
+  ];
+  ANNOS.forEach(an=>{
+    const b=document.createElement('button'); b.className='anno'; b.textContent=an.t;
+    b.onclick=()=>{
+      sClick();
+      const on=spin.classList.toggle(an.k);
+      b.classList.toggle('on',on);
+      const active=ANNOS.filter(x=>spin.classList.contains(x.k));
+      cap.innerHTML=active.length?active.map(x=>'<b style="color:var(--acc);">'+x.t+'</b><br>'+x.d).join('<br><br>')
+        :'🟡 gold knobs = sugar · 🟢 teal beads = phosphate · colored bars = the base pairs holding the two strands together';
+    };
+    annoRow.appendChild(b);
+  });
+  stage.appendChild(annoRow);
+  stage.appendChild(cap);
+
+  const add=document.createElement('button'); add.className='bigbtn'; add.textContent='🧬 ASSEMBLE THE MODEL';
+  stage.appendChild(add);
+  add.onclick=()=>{
+    add.disabled=true; sClick();
+    let k=0;
+    const iv=setInterval(()=>{
+      if(k>=parts.length){
+        clearInterval(iv);
+        spin.classList.add('spin'); sLevel(); addScore(6);
+        cap.innerHTML='There it is — the <b style="color:var(--acc);">double helix</b>: rungs of letter pairs, sugar-phosphate backbones on the outside. That is the true shape of every gene in your body. Use the labels, drag it, talk about it.';
+        levelUpBtn(helix_photo,'Now — the photo ➜');
+        return;
+      }
+      sPop(); parts[k].style.opacity=1; k++;
+    },70);
+  };
+}
+function helix_photo(){
+  setMission('THE HELIX — <b>The Payoff</b>','Remember the photograph from the start of class? Look at it again — you can read it now.');
+  clearStage();
+  const card=document.createElement('div'); card.className='photoCard';
+  card.innerHTML=`<img src="photo51.jpg" alt="Photo 51 — X-ray diffraction of DNA"><div class="cap"><b>PHOTO 51</b> — Rosalind Franklin's X-ray diffraction image of DNA, King's College London, 1952 (reconstruction for this case file). The cross of spots screams one word to a trained eye: <b>HELIX</b>.</div>`;
+  stage.appendChild(card);
+  const t=document.createElement('div'); t.className='teach';
+  t.innerHTML=`An X-ray passing through a helix bounces into that X-shaped pattern. Franklin read it: helix. Watson read it too, the moment Wilkins showed him this photo — <i>without her knowledge</i>.<br><br>Five weeks of cardboard cutouts later: <b>April 1953, Watson & Crick announce the double helix</b> — and the question of what Mendel's "letters" are actually made of is answered. You answered it too: you paired the letters, built the rungs, twisted the ladder.`;
+  stage.appendChild(t);
+  levelUpBtn(finale_lab,'Finish the lab 🏁');
+}
+function finale_lab(){
+  clearStage();
+  setMission('LAB WORK COMPLETE','');
+  const r=document.createElement('div'); r.id='rank';
+  r.innerHTML=`<span class="trophy">🧬</span><b>GENETICIST — CASE CLOSED</b>
+    <small>You ran pedigrees backwards, made a suspect confess with a test cross, cracked the three-allele blood ward,
+    counted the 16-box monster, found Chargaff's hidden law, and built the double helix yourself.<br><br>
+    One question remains — and it isn't about science. Who deserves the credit?</small>
+    <br><br><button class="bigbtn" id="examBtn">🎓 TAKE THE LAB EXAM</button>`;
+  stage.appendChild(r);
+  sWin(); confetti();
+  r.querySelector('#examBtn').onclick=()=>{ sClick(); level8(); };
+}
+
+/* ============================== LEVEL 8 — LAB EXAM ============================== */
+function buildExam(){
+  const qs=[];
+  /* Q1 — test-cross logic in a new coat */
+  qs.push({intro:'CATTLE FILE — in Dexter cattle, a black coat (<b>B</b>) is dominant; red (<b>b</b>) is recessive.',
+    html:'A <b>black bull (Bb)</b> is crossed with a <b>red cow (bb)</b>.<br>What fraction of the calves will be RED?',
+    opts:shuffle(['None — black always wins','Half of them','Three quarters','All of them']), answer:'Half of them',
+    explain:'Bb × bb → half Bb (black), half bb (red). You met this cross in the lab — the test cross, wearing a cow costume.'});
+  /* Q2 — carrier logic with a trait that never appeared in the lesson */
+  qs.push({intro:'HUMAN FILE — dimples (<b>D</b>) are dominant; no dimples (<b>d</b>) is recessive.',
+    html:'Both parents have <b>dimples</b>. Their daughter has <b>NO dimples</b>.<br>What must the parents\' codes be?',
+    opts:shuffle(['Both DD','Both Dd','Both dd','One DD, one Dd']), answer:'Both Dd',
+    explain:'No dimples = dd — she got one little d from EACH parent. Both parents are carriers: Dd × Dd. Same detective logic as the pedigree cases.'});
+  /* Q3 — co-dominance beyond blood types */
+  qs.push({intro:'CATTLE FILE — co-dominance exists outside blood: <b>RR</b> = red coat, <b>WW</b> = white coat, <b>RW</b> = roan (red AND white hairs mixed, both showing).',
+    html:'A <b>roan cow (RW)</b> is crossed with a <b>white bull (WW)</b>.<br>What can their calves be?',
+    opts:shuffle(['Red or roan — never white','Roan or white — never pure red','All roan','Any coat, equally likely']), answer:'Roan or white — never pure red',
+    explain:'RW × WW → half RW (roan), half WW (white). The bull can only give W, so a calf needs mom\'s R to be roan — pure red (RR) is impossible. Co-dominance, same rule as A and B in blood.'});
+  /* Q4 — the blood wildcard, flipped into a trick question */
+  qs.push({intro:'BLOOD FILE — A and B are co-dominant, i is recessive.',
+    html:'Parents: type <b>A (Ai)</b> × type <b>B (Bi)</b>.<br>Which blood type is IMPOSSIBLE for their child?',
+    opts:['Type A','Type B','Type AB','Type O','None — all four are possible'], answer:'None — all four are possible',
+    explain:'Ai × Bi is the wildcard cross from the maternity ward: A, B, AB and O can all appear. There is no impossible baby here — the trick answer is the honest one.'});
+  /* Q5 — Chargaff, fresh numbers every run */
+  const a=(20+Math.floor(Math.random()*12));
+  qs.push({intro:'DATA FILE — Chargaff\'s pairing law.',
+    html:`A newly discovered creature's DNA measures <b>${a}% adenine (A)</b>.<br>According to Chargaff's rule, how much thymine (T)?`,
+    opts:shuffle([String(a), String(100-a), String(Math.max(1,a/2|0)), String(a*2>100?100:a*2)]), answer:String(a),
+    explain:`A always equals T: ${a}% A → ${a}% T.`});
+  return shuffle(qs);
+}
+function level8(){
+  setLevel(8); clearStage();
+  const exam=buildExam();
+  let qi=0, correctCount=0;
+
+  const grid=document.createElement('div'); grid.id='examGrid';
+  const main=document.createElement('div');
+  const side=document.createElement('div'); side.id='examSide';
+  const dots=document.createElement('div'); dots.id='examProgress';
+  main.appendChild(dots);
+  grid.appendChild(main); grid.appendChild(side);
+  stage.appendChild(grid);
+
+  function renderDots(){
+    dots.textContent='QUESTION '+(qi+1)+' / '+exam.length+'   '+
+      Array.from({length:exam.length},(_,i)=> i<qi?'🟢':(i===qi?'🟡':'⚪')).join(' ');
+  }
+  function renderQ(){
+    renderDots();
+    setMission('LEVEL 8 — <b>Lab Exam</b>','Five fresh cases from the cabinet. Stuck? Open the 🧪 TEST BENCH tab on the right — it never judges.');
+    const q=exam[qi];
+    main.querySelectorAll('#traitIntro,#qtext,#qopts,#qfb').forEach(e=>e.remove());
+    side.innerHTML='';
+    if(q.intro) side.innerHTML=`<div class="sideTitle">📋 CASE NOTE</div><div style="font-size:13.5px; line-height:1.65; color:var(--dim); padding:2px 4px;">${q.intro}</div><div class="sideTitle" style="margin-top:12px;">🧪 TEST BENCH</div><div style="font-size:12.5px; color:var(--dim); text-align:center;">pull the tab on the right edge →</div>`;
+    else side.innerHTML=`<div class="sideTitle">📝 NO SQUARE NEEDED</div><div style="font-size:12.5px; color:var(--dim); text-align:center; line-height:1.6;">this one is pure deduction</div>`;
+    const qt=document.createElement('div'); qt.id='qtext';
+    qt.innerHTML=q.html||q.q;
+    main.appendChild(qt);
+    const qo=document.createElement('div'); qo.id='qopts'; qo.className='choices';
+    q.opts.forEach(o=>{
+      const c=document.createElement('div'); c.className='acard';
+      c.innerHTML=`<div class="lbl" style="font-size:15px;">${o}</div>`;
+      c.onclick=()=> finish(o===q.answer, q, c);
+      qo.appendChild(c);
+    });
+    main.appendChild(qo);
+    const qfb=document.createElement('div'); qfb.id='qfb';
+    qfb.style.cssText='min-height:22px;font-size:13.5px;text-align:center;font-weight:600;';
+    main.appendChild(qfb);
+  }
+  function finish(good,q,card){
+    main.querySelectorAll('#qopts .acard').forEach(c=>c.style.pointerEvents='none');
+    const qfb=main.querySelector('#qfb');
+    if(good){
+      correctCount++; addScore(2); sGood();
+      if(card) card.classList.add('correct');
+      qfb.style.color='var(--green)'; qfb.textContent='✔ Correct! '+q.explain;
+    } else {
+      sBad();
+      if(card) card.classList.add('wrong');
+      main.querySelectorAll('#qopts .acard').forEach(c=>{
+        if(c.textContent.trim()===q.answer) c.classList.add('correct');
+      });
+      qfb.style.color='var(--red)'; qfb.textContent='✖ Not quite. '+q.explain;
+    }
+    setTimeout(()=>{ qi++; if(qi<exam.length) renderQ(); else results(); }, 3000);
+  }
+  function results(){
+    dots.textContent='FINAL RESULT  '+Array.from({length:exam.length},()=>'🟢').join(' ');
+    const rank=correctCount===5?'👑 DOCTOR OF GENETICS':correctCount>=4?'🌟 SENIOR GENETICIST':correctCount>=3?'🧬 LAB PARTNER':'🥼 LAB INTERN — run it back!';
+    setMission('LAB EXAM — <b>Complete!</b>','');
+    main.querySelectorAll('#traitIntro,#qtext,#qopts,#qfb').forEach(e=>e.remove());
+    side.innerHTML='';
+    const r=document.createElement('div'); r.id='rank';
+    r.innerHTML=`<span class="trophy">${correctCount>=4?'🏆':correctCount>=3?'🌟':'🧬'}</span>${correctCount} / 5 correct<br><b>${rank}</b>
+      <small>${correctCount===5?'Flawless. The 1962 Nobel committee would have shortlisted you — if they\'d taken women seriously.'
+        :correctCount>=4?'Strong work — one rung short of a perfect ladder.'
+        :correctCount>=3?'Passed. Jump back into any level from the tabs on top — the exam reshuffles each run.'
+        :'Even Mendel was ignored for 40 years. Replay the levels and retest — new questions every run.'}</small>
+      <br><br><button class="bigbtn" id="againBtn">↻ RETAKE EXAM</button>`;
+    main.appendChild(r);
+    if(correctCount>=3){ sWin(); confetti(); } else { sLevel(); }
+    r.querySelector('#againBtn').onclick=()=>{ sClick(); level8(); };
+  }
+  renderQ();
+}
+
+/* ============================== CONFETTI ============================== */
+function confetti(){
+  const wrap=document.getElementById('confettiWrap');
+  const colors=['#4fd8c4','#ffd166','#5ee08a','#ff6b6b','#ffffff','#9dc9ff'];
+  for(let i=0;i<130;i++){
+    const d=document.createElement('div'); d.className='cf';
+    d.style.left=Math.random()*100+'vw';
+    d.style.top=(-10-Math.random()*30)+'px';
+    d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*.9)+'s';
+    d.style.animationDuration=(2+Math.random()*1.6)+'s';
+    wrap.appendChild(d);
+    setTimeout(()=>d.remove(),4600);
+  }
+}
+
+/* ============================== START ============================== */
+const LEVEL_JUMPS={1:level1,2:level2,3:level3,4:level4,5:level5,6:level6,7:level7,8:level8};
+document.querySelectorAll('.pseg').forEach(s=>{
+  s.addEventListener('click',()=>{ sClick(); LEVEL_JUMPS[+s.dataset.l](); });
+});
+initBench();
+level1();
+</script>
+</body>
+</html>

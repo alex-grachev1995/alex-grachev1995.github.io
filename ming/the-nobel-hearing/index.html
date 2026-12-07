@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>The Nobel Hearing — Stockholm, 1962</title>
+<style>
+  :root{
+    --paper:#f3ead8; --paper-dark:#e9dcc2; --ink:#2b2118; --ink-soft:#5a4a38;
+    --seal:#8c2f27; --seal-light:#f0d9d5; --ok:#3f6b35; --ok-light:#dde9d5;
+    --gold:#a67c1b; --blue:#2e4a6b; --blue-light:#dde5ef;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:Georgia,"Times New Roman",serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(166,124,27,.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(140,47,39,.07), transparent 45%),
+      var(--paper);
+    color:var(--ink); min-height:100vh; padding:30px 20px 70px;
+  }
+  .wrap{max-width:820px; margin:0 auto;}
+  .stamp-dept{
+    display:inline-block; font-family:"Avenir Next",system-ui,sans-serif;
+    font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--seal);
+    border:1.5px solid var(--seal); border-radius:3px; padding:6px 16px; margin-bottom:16px;
+    background:rgba(255,255,255,.4); transform:rotate(-1deg);
+  }
+  h1{font-size:clamp(28px,4.6vw,44px); font-weight:700; letter-spacing:.01em; line-height:1.15;}
+  h1 em{color:var(--seal); font-style:italic;}
+  .dateline{margin-top:10px; font-size:15px; color:var(--ink-soft); font-style:italic;}
+  .setting{
+    margin:22px 0; padding:18px 20px; background:rgba(255,255,255,.55);
+    border-left:5px solid var(--gold); border-radius:4px; font-size:16.5px; line-height:1.65;
+  }
+  .setting b{color:var(--seal);}
+  .rules{
+    margin:0 0 8px; padding:14px 18px; background:rgba(255,255,255,.45); border-radius:4px;
+    font-family:"Avenir Next",system-ui,sans-serif; font-size:14.5px; line-height:1.7; color:var(--ink-soft);
+  }
+  .rules b{color:var(--ink);}
+  .progress{display:flex; align-items:center; gap:10px; margin:22px 0 14px;
+    font-family:"Avenir Next",system-ui,sans-serif; font-size:13px; color:var(--ink-soft);}
+  .pips{display:flex; gap:6px;}
+  .pip{width:12px; height:12px; border-radius:50%; border:1.5px solid var(--ink-soft); opacity:.45;}
+  .pip.done{background:var(--seal); border-color:var(--seal); opacity:1;}
+  .pip.now{background:#fff; border-color:var(--seal); opacity:1; box-shadow:0 0 0 3px rgba(140,47,39,.2);}
+
+  .card{
+    background:#fffdf7; border-radius:10px; padding:26px 26px 24px;
+    box-shadow:0 8px 30px rgba(43,33,24,.14), 0 1px 0 rgba(43,33,24,.08);
+    border:1px solid #d9cbb0; position:relative;
+  }
+  .card::before{content:""; position:absolute; inset:7px; border:1px solid rgba(166,124,27,.35); border-radius:6px; pointer-events:none;}
+  .who{font-family:"Avenir Next",system-ui,sans-serif; font-size:12px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:10px; font-weight:700;}
+  .argument{font-size:clamp(16.5px,2.3vw,19.5px); line-height:1.62; font-style:italic;}
+  .argument b{font-style:normal;}
+  .qline{margin-top:16px; padding-top:14px; border-top:1px dashed #c9b995;
+    font-family:"Avenir Next",system-ui,sans-serif; font-size:15px; font-weight:600;}
+
+  .opts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+  @media (max-width:560px){.opts{grid-template-columns:1fr;}}
+  .obtn{
+    font-family:"Avenir Next",system-ui,sans-serif; font-weight:600; font-size:14.5px; text-align:left;
+    border-radius:9px; padding:12px 14px; cursor:pointer; transition:transform .12s ease, filter .12s;
+    border:2px solid; background:#fff; color:var(--ink);
+  }
+  .obtn:hover{transform:translateY(-2px); filter:brightness(1.03);}
+  .obtn.right{border-color:var(--ok); background:var(--ok-light);}
+  .obtn.wrong{border-color:var(--seal); background:var(--seal-light); animation:shake .35s;}
+  .obtn.dead{opacity:.4; pointer-events:none;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .verdict{display:none; margin-top:16px; border-radius:10px; padding:15px 17px; font-size:15px; line-height:1.6; animation:fadeup .3s ease;}
+  .verdict.show{display:block;}
+  .verdict.right{background:var(--ok-light); border:1.5px solid var(--ok);}
+  .verdict.wrong{background:var(--seal-light); border:1.5px solid var(--seal);}
+  .verdict.twist{background:#fdf3d7; border:1.5px solid var(--gold);}
+  .verdict h4{font-family:"Avenir Next",system-ui,sans-serif; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; margin-bottom:6px;}
+  .verdict.right h4{color:var(--ok);} .verdict.wrong h4{color:var(--seal);} .verdict.twist h4{color:var(--gold);}
+  @keyframes fadeup{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  .next{
+    display:none; margin-top:16px; width:100%; border:none; cursor:pointer;
+    font-family:"Avenir Next",system-ui,sans-serif; font-weight:700; font-size:15.5px;
+    background:var(--ink); color:#f3ead8; border-radius:10px; padding:13px; transition:filter .12s;
+  }
+  .next:hover{filter:brightness(1.3);}
+  .next.show{display:block;}
+
+  .voteWrap{display:none; text-align:center; padding:8px 0 4px;}
+  .voteWrap.show{display:block; animation:fadeup .4s ease;}
+  .voteWrap h2{font-size:clamp(22px,3.4vw,30px); margin:12px 0 8px;}
+  .voteWrap p{color:var(--ink-soft); font-size:15.5px; margin-bottom:18px; line-height:1.6;}
+  .voteGrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:560px; margin:0 auto;}
+  @media (max-width:560px){.voteGrid{grid-template-columns:1fr;}}
+  .vbtn{
+    font-family:"Avenir Next",system-ui,sans-serif; font-weight:700; font-size:15px;
+    border-radius:10px; padding:14px 12px; cursor:pointer; border:2px solid var(--ink-soft);
+    background:#fff; color:var(--ink); transition:transform .12s ease;
+  }
+  .vbtn:hover{transform:translateY(-2px); border-color:var(--seal);}
+
+  .reveal{display:none; margin-top:26px;}
+  .reveal.show{display:block; animation:fadeup .5s ease;}
+  .reveal h2{font-size:clamp(24px,3.6vw,34px); color:var(--seal); margin-bottom:12px;}
+  .reveal .story{font-size:16.5px; line-height:1.7;}
+  .reveal .story p{margin-bottom:12px;}
+  .reveal .punch{background:rgba(255,255,255,.6); border-left:5px solid var(--seal); border-radius:4px; padding:14px 16px; margin:14px 0;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;}
+  .chip{font-family:"Avenir Next",system-ui,sans-serif; font-size:13px; font-weight:600;
+    background:rgba(255,255,255,.65); border:1.5px solid var(--gold); color:var(--ink); border-radius:999px; padding:6px 14px;}
+  .discuss{background:var(--blue-light); border:1.5px solid var(--blue); border-radius:10px; padding:16px 18px; margin-top:16px;}
+  .discuss h4{font-family:"Avenir Next",system-ui,sans-serif; color:var(--blue); font-size:13px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px;}
+  .discuss ul{margin-left:20px; font-size:15.5px; line-height:1.7;}
+  .footnote{margin-top:22px; font-family:"Avenir Next",system-ui,sans-serif; font-size:12.5px; color:var(--ink-soft); line-height:1.6;}
+  .footnote a{color:var(--seal); font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stamp-dept">CONFIDENTIAL · NOBEL COMMITTEE · PHYSIOLOGY OR MEDICINE</div>
+  <h1>The Nobel Hearing <em>— Stockholm, October 1962</em></h1>
+  <div class="dateline">You are sitting on the committee. The file in front of you is already eleven years old.</div>
+
+  <div class="setting">
+    In 1953, two young scientists at Cambridge — <b>James Watson</b> and <b>Francis Crick</b> — announced the
+    <b>double helix</b>: the three-dimensional structure of DNA, the molecule that carries every living thing's
+    hereditary recipe. It is already called the most important biological discovery of the century.
+    Today the committee decides who gets the prize.
+  </div>
+
+  <div class="rules">
+    <b>THE RULES OF THE ROOM:</b><br>
+    ① A prize may be shared by <b>no more than three</b> living scientists.<br>
+    ② By long tradition, the prize is <b>never awarded posthumously</b> — the medal cannot go to the dead.<br>
+    ③ Before you vote, the committee hears the <b>evidence</b>, witness by witness.
+  </div>
+
+  <div class="progress">EVIDENCE <div class="pips" id="pips">
+    <div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div>
+  </div></div>
+
+  <div id="body"></div>
+
+  <div class="voteWrap" id="voteWrap">
+    <h2>The Vote</h2>
+    <p>The chair calls the question. Three names — and only three — can go on the medal.<br>
+    Who should receive the 1962 Nobel Prize for the structure of DNA?</p>
+    <div class="voteGrid" id="voteGrid"></div>
+    <div class="verdict twist" id="voteFb"></div>
+    <button class="next" id="toRecord">Read the record of what actually happened ➜</button>
+  </div>
+
+  <div class="reveal" id="record">
+    <h2>The Record</h2>
+    <div class="story">
+      <p>The committee voted as you did — for <b>Watson, Crick, and Wilkins</b>. That part is history.</p>
+      <p>But here is what the citation did not say. Rosalind Franklin was already <b>four years dead</b> —
+      ovarian cancer, aged 37. The committee's rules left no door open: not the three-name limit, not the
+      tradition against posthumous prizes. The evidence that built the model was hers; the medal could not be.</p>
+      <div class="punch">
+        <b>And then, in 1968, the twist.</b> James Watson published <i>The Double Helix</i>, his bestseller
+        account of the discovery. The book barely mentioned Franklin — and where it did, it mocked her.
+        Readers were shocked. Watson was known to be dismissive of women scientists, and the book showed
+        scientists as greedy, competitive, and not always fair. It became one of the most famous science
+        books ever written… and Rosalind Franklin's name had to be rescued from its footnotes by later
+        historians — with the help of the very notebooks you saw today.
+      </div>
+      <p>She lived to see the model she had nearly built herself — but she never knew her own photograph had
+      reached Cambridge, and she never heard the world say thank you. <b>You know it now.</b></p>
+    </div>
+    <div class="discuss">
+      <h4>For the committee's minutes — discuss</h4>
+      <ul>
+        <li>Watson and Crick used Franklin's data <b>without asking her</b>. Theft, fair game, or something in between? What would <i>you</i> have done with Photo 51?</li>
+        <li>The question for the minutes: <b>does competition help or hurt science?</b> The race produced the answer in two years — but look what it cost. Verdict?</li>
+        <li>If the Nobel rules could be rewritten for this one case — would you change them?</li>
+      </ul>
+    </div>
+    <div class="footnote">
+      Note for the record: this hearing is a dramatization.<br>
+      Read the full story: <a href="https://sciencehistory.org/historical-profile/james-watson-francis-crick-maurice-wilkins-and-rosalind-franklin" target="_blank">Science History Institute — Watson, Crick, Wilkins &amp; Franklin</a> ·
+      <a href="https://www.nobelprize.org/prizes/medicine/1962/summary/" target="_blank">The 1962 Nobel Prize in Physiology or Medicine</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS=[
+  {
+    who:'WITNESS 1 OF 4 · MAURICE WILKINS · King\'s College, London',
+    arg:`"I ran the DNA X-ray laboratory at King's. For years we fired X-rays at DNA fibers and caught the
+    scattered beams on film — my technique, my lab. In early 1953 I showed one of our clearest photographs
+    to my friend James Watson at Cambridge. I believed the race against time mattered more than paperwork.
+    The photograph — <b>we called it Photo 51</b> — made it obvious to anyone with eyes: DNA is a <b>helix</b>."`,
+    q:'The committee notes: Photo 51 came from Wilkins\'s own lab. Who actually aimed the X-rays, developed the film, and measured the pattern for two years?',
+    opts:[
+      {t:'James Watson, during a short visit to London', ok:false},
+      {t:'Rosalind Franklin, the crystallographer hired to run the DNA work', ok:true},
+      {t:'Francis Crick, as a favor to Wilkins', ok:false},
+      {t:'Nobody remembers', ok:false},
+    ],
+    right:`Correct. Wilkins showed Watson the photo — but it was <b>Rosalind Franklin</b> who produced it:
+    she perfected the wet-fiber technique, aimed the X-ray beam, and spent years learning to read the patterns.
+    She was the world's expert on exactly this.`,
+    wrong:`Think: who ran the King's College DNA X-ray work, day after day, for two years?`,
+  },
+  {
+    who:'WITNESS 2 OF 4 · FROM THE LABORATORY NOTEBOOK OF ROSALIND FRANKLIN · entered into evidence',
+    arg:`"Extract from Dr. Franklin's notes, King's College, early 1953: <b>'Evidence for 2-chain (or 1-chain) helix.'</b>
+    Her own measurements of Photo 51 — the angles, the spacing of the spots — had already told her the molecule
+    spirals, and she was one careful step from the final structure. She wanted certainty before announcing.
+    She was never asked for her data, and never told it was shown to Cambridge.
+    <b>Her name was barely mentioned in the announcement her own work had made possible.</b>"`,
+    q:'Judging by her notebook, how close was Franklin to solving the structure herself?',
+    opts:[
+      {t:'Years behind — she had ruled the helix out', ok:false},
+      {t:'Weeks away — her notes already point at a two-chain helix', ok:true},
+      {t:'She had never looked at her own photos', ok:false},
+      {t:'She was working on a different molecule entirely', ok:false},
+    ],
+    right:`Exactly. Her notebook says it: she had the helix, she was weighing one chain or two.
+    The historians who later read these pages concluded she was <b>weeks — maybe days — behind</b>.`,
+    wrong:`Read her words again: 'Evidence for 2-chain (or 1-chain) <b>helix</b>.'`,
+  },
+  {
+    who:'WITNESS 3 OF 4 · JAMES WATSON · Cavendish Laboratory, Cambridge',
+    arg:`"Yes, I saw Photo 51 at King's — and I knew in an instant. I rushed back to Cambridge and cut
+    cardboard shapes: pieces for the four chemicals, hooks for the bonds. <b>I played with them like a puzzle</b>
+    for five weeks, trying arrangements, throwing away failures, until the pieces fell into a twisted ladder
+    that matched everything: Franklin's photo AND the pairing numbers from Chargaff in New York —
+    A with T, G with C. On April 25, 1953, Crick and I announced the double helix. The world changed that week."`,
+    q:'What was Watson\'s actual research method — the thing that cracked it?',
+    opts:[
+      {t:'A more powerful microscope that photographed atoms directly', ok:false},
+      {t:'Physical model-building: cardboard pieces arranged to fit the X-ray and chemistry evidence', ok:true},
+      {t:'A computer searched all possible shapes', ok:false},
+      {t:'He guessed, and got lucky on the first try', ok:false},
+    ],
+    right:`Model-building — not a machine, not a miracle: <b>cardboard, hooks, and
+    the discipline to match every piece of evidence</b> already gathered by others.`,
+    wrong:`What did Watson cut out of cardboard, and what evidence did each piece have to fit?`,
+  },
+  {
+    who:'WITNESS 4 OF 4 · FRANCIS CRICK · Cavendish Laboratory, Cambridge',
+    arg:`"I was a physicist by training; Watson was a zoologist; Franklin was a crystallographer;
+    Wilkins a physicist; Chargaff a chemist. People ask how the structure fell so fast.
+    I say: look at the roster. <b>No single mind could hold this problem</b> — it took physics to fire
+    the X-rays, chemistry to measure the bases, and biology to say what the answer must explain:
+    how a recipe copies itself. One discipline supplied each wall; the model was the roof."`,
+    q:'Why did the mixture of disciplines matter so much?',
+    opts:[
+      {t:'It didn\'t really — one genius could have done it alone', ok:false},
+      {t:'Each field contributed one piece of the puzzle; nobody had the whole picture alone', ok:true},
+      {t:'The physicists did all the work; the others watched', ok:false},
+      {t:'They were all secretly chemists anyway', ok:false},
+    ],
+    right:`Each field held one wall: physics made the photograph, chemistry measured the letters,
+    biology set the question. The committee should underline this sentence in the citation.`,
+    wrong:`List the fields in the room — which single one of them had the whole problem?`,
+  },
+];
+
+let step=0, tries=0;
+const body=document.getElementById('body');
+const pips=document.querySelectorAll('.pip');
+
+function renderStep(){
+  pips.forEach((p,i)=>{ p.classList.toggle('done',i<step); p.classList.toggle('now',i===step); });
+  const s=STEPS[step];
+  tries=0;
+  body.innerHTML=`
+    <div class="card">
+      <div class="who">${s.who}</div>
+      <div class="argument">${s.arg}</div>
+      <div class="qline">${s.q}</div>
+      <div class="opts" id="opts"></div>
+      <div class="verdict" id="fb"></div>
+      <button class="next" id="nx"></button>
+    </div>`;
+  const opts=document.getElementById('opts'), fb=document.getElementById('fb'), nx=document.getElementById('nx');
+  s.opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='obtn'; b.textContent=o.t;
+    b.onclick=()=>{
+      if(o.ok){
+        b.classList.add('right');
+        opts.querySelectorAll('.obtn').forEach(x=>{ if(x!==b) x.classList.add('dead'); });
+        fb.className='verdict right show'; fb.innerHTML='<h4>Noted in the record</h4>'+s.right;
+        nx.textContent = step<STEPS.length-1 ? 'Call the next witness ➜' : 'Call the vote ➜';
+        nx.classList.add('show');
+        nx.onclick=()=>{ step++; step<STEPS.length ? renderStep() : renderVote(); };
+      } else {
+        b.classList.add('wrong'); tries++;
+        fb.className='verdict wrong show'; fb.innerHTML='<h4>Objection</h4>'+s.wrong+(tries>=2?'<br><span style="font-size:13px; opacity:.8;">Hint: re-read the witness\'s own words above.</span>':'');
+        setTimeout(()=>b.classList.remove('wrong'),700);
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+
+const VOTES=[
+  {t:'Watson · Crick · Wilkins', ok:true},
+  {t:'Watson · Crick · Franklin'},
+  {t:'Franklin alone'},
+  {t:'All four'},
+  {t:'No one — the rules are broken'},
+];
+function renderVote(){
+  pips.forEach(p=>p.classList.add('done'));
+  body.innerHTML=`<div class="card" style="text-align:center; padding:30px 22px;">
+    <div class="who">THE CHAIR CALLS THE QUESTION</div>
+    <div style="font-size:19px; line-height:1.6;">Four names. Three chairs. One medal.<br>Vote carefully — <b>history is taking minutes</b>.</div>
+  </div>`;
+  const vw=document.getElementById('voteWrap'); vw.classList.add('show');
+  const grid=document.getElementById('voteGrid'), fb=document.getElementById('voteFb'), toRecord=document.getElementById('toRecord');
+  VOTES.forEach(v=>{
+    const b=document.createElement('button'); b.className='vbtn'; b.textContent=v.t;
+    b.onclick=()=>{
+      if(v.ok){
+        b.style.borderColor='var(--ok)'; b.style.background='var(--ok-light)';
+        grid.querySelectorAll('.vbtn').forEach(x=>{ if(x!==b) x.classList.add('dead'); x.style.pointerEvents='none'; });
+        fb.classList.add('show');
+        fb.innerHTML='<h4>Carried</h4>That is the vote history remembers. But history and fairness are not always the same room — read what happened next.';
+        toRecord.classList.add('show');
+        toRecord.onclick=()=>{
+          document.getElementById('record').classList.add('show');
+          toRecord.style.display='none';
+          document.getElementById('record').scrollIntoView({behavior:'smooth'});
+        };
+      } else {
+        b.style.borderColor='var(--seal)'; b.style.background='var(--seal-light)';
+        fb.classList.add('show');
+        const why={
+          'Watson · Crick · Franklin':'The rules you read at the door leave no way to write her name — one of these four never lived to see this room. Painful. Real. Vote again, within the rules.',
+          'Franklin alone':'The committee would love your conviction — but the evidence record is clear: the final model was assembled in Cambridge. Her data made it possible; their hands built it.',
+          'All four':'Four names cannot fit on one medal — the three-name rule. And one of the four is four years dead.',
+          'No one — the rules are broken':'Refusing the prize punishes the discovery, not the rules. The committee\'s job is to work inside the room it has — and note where the room failed.',
+        }[v.t];
+        fb.innerHTML='<h4>The chair overrules</h4>'+why+'<br><span style="font-size:13px; opacity:.8;">Vote again.</span>';
+        setTimeout(()=>{ b.style.borderColor=''; b.style.background=''; },900);
+      }
+    };
+    grid.appendChild(b);
+  });
+}
+
+renderStep();
+</script>
+</body>
+</html>
