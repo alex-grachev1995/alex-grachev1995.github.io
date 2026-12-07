@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-store">
+<script>
+/* warm the cache for the crime lab while the detective works through part 1 */
+(function(){var u=['assets/lab-scene.jpg','assets/lab-scene-empty.jpg','assets/lichen.webp','assets/tree.webp','assets/tree2.webp'];
+for(var i=1;i<=8;i++)u.push('assets/piece'+i+'.webp');
+u.forEach(function(x){var im=new Image();im.src=x;});})();
+</script>
 <title>Weathering Detective — First: Who Did It? Then: Break &amp; Carry</title>
 <style>
 :root{
@@ -411,8 +417,8 @@ function lab(){
 
   const scene=document.createElement('div'); scene.id='scene';
   scene.innerHTML=`
-    <img id="sceneImgFull" class="sceneImg" src="assets/lab-scene.png" alt="">
-    <img id="sceneImgEmpty" class="sceneImg" src="assets/lab-scene-empty.png" alt="">
+    <img id="sceneImgFull" class="sceneImg" src="assets/lab-scene.jpg" alt="">
+    <img id="sceneImgEmpty" class="sceneImg" src="assets/lab-scene-empty.jpg" alt="">
     <svg id="cracks" viewBox="0 0 864 555" aria-hidden="true">
       <path id="k1" d="M 300 55 L 282 160 L 310 252"/>
       <path id="k2" d="M 432 38 L 456 138 L 436 232"/>
@@ -426,12 +432,12 @@ function lab(){
     <div id="frostfx"></div>
     <div id="snowfx"></div>
     <div id="rainfx"></div>
-    <img class="lich" id="l1" src="assets/lichen.png" alt="">
-    <img class="lich" id="l2" src="assets/lichen.png" alt="">
-    <img class="lich" id="l3" src="assets/lichen.png" alt="">
-    <div class="treeBox" id="t1" style="left:12%; bottom:19%; height:30%;"><img src="assets/tree.png" alt=""></div>
-    <div class="treeBox" id="t2" style="left:28%; bottom:16.5%; height:44%;"><img src="assets/tree.png" alt=""></div>
-    <div class="treeBox" id="t3" style="left:47%; bottom:19.5%; height:34%;"><img src="assets/tree2.png" alt=""></div>
+    <img class="lich" id="l1" src="assets/lichen.webp" alt="">
+    <img class="lich" id="l2" src="assets/lichen.webp" alt="">
+    <img class="lich" id="l3" src="assets/lichen.webp" alt="">
+    <div class="treeBox" id="t1" style="left:12%; bottom:19%; height:30%;"><img src="assets/tree.webp" alt=""></div>
+    <div class="treeBox" id="t2" style="left:28%; bottom:16.5%; height:44%;"><img src="assets/tree.webp" alt=""></div>
+    <div class="treeBox" id="t3" style="left:47%; bottom:19.5%; height:34%;"><img src="assets/tree2.webp" alt=""></div>
     <div id="fxLayer"></div>`;
   stage.appendChild(scene);
 
@@ -629,7 +635,7 @@ function lab(){
       const spots=[[15,56,9],[23,62,7.5],[32,56,8.5],[41,62,7],[18,70,8],[28,74,9],[38,71,7.5],[46,64,6.5]];
       spots.forEach(([l,t,w],i)=>{
         const img=document.createElement('img');
-        img.className='piece'; img.src=`assets/piece${i+1}.png`;
+        img.className='piece'; img.src=`assets/piece${i+1}.webp`;
         img.style.left=l+'%'; img.style.top=t+'%'; img.style.width=w+'%';
         img.style.opacity=0; img.style.transition='opacity .8s ease '+(i*.18)+'s';
         scene.appendChild(img); pieces.push(img);
