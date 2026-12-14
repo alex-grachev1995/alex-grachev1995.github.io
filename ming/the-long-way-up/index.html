@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>The Long Way Up — A History of Leaving the Ground</title>
+<style>
+  :root{
+    --ink:#1c2433; --paper:#f7f2e6; --paper2:#efe6d0; --sky:#274c77; --sky2:#4a6fa5;
+    --accent:#b34700; --accent2:#e0641f; --gold:#c9a227; --good:#2e7d32; --bad:#b3261e;
+    --card:#fffdf7; --tint:transparent;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: Georgia, 'Times New Roman', serif; background: var(--paper);
+    color: var(--ink); min-height:100vh;
+    background-image: radial-gradient(ellipse at 70% -10%, #dbe9f5 0%, transparent 55%),
+                      radial-gradient(ellipse at 10% 110%, #f3e3c2 0%, transparent 50%);
+  }
+  header{
+    background: linear-gradient(180deg, #16283f 0%, #274c77 100%);
+    color:#f5ecd7; padding:18px 26px 14px; border-bottom:4px solid var(--gold);
+    text-align:center;
+  }
+  header h1{font-size:26px; letter-spacing:1px; font-variant: small-caps;}
+  header .sub{font-size:13px; opacity:.85; font-style:italic; margin-top:2px;}
+  nav{display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px; background:var(--paper2);
+      border-bottom:2px solid #d8c9a3; position:sticky; top:0; z-index:50; justify-content:center;}
+  nav button{
+    font-family:inherit; font-size:13px; padding:7px 12px; border:1.5px solid var(--sky);
+    background:var(--card); color:var(--sky); border-radius:6px; cursor:pointer; transition: all .15s;
+  }
+  nav button:hover{background:#e8eef7;}
+  nav button.done{background:var(--sky); color:#fff;}
+  nav button.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:bold;}
+  main{max-width:980px; margin:0 auto; padding:26px 22px 80px; text-align:center;}
+  .chapter{display:none; animation: fadein .35s; text-align:center;}
+  .chapter.active{display:block;}
+  @keyframes fadein{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  .chapter[data-pal="sky"]      {--sky:#4c3f91; --sky2:#7a6fd0; --accent:#d4a017; --accent2:#e8bc3c; --tint:#efecfa;}
+  .chapter[data-pal="jumpers"]  {--sky:#6b4226; --sky2:#9c6644; --accent:#8a5a2b; --accent2:#b07b45; --tint:#f6ecdc;}
+  .chapter[data-pal="workshop"] {--sky:#8c2f00; --sky2:#c1440e; --accent:#a83200; --accent2:#d0551a; --tint:#fdeee2;}
+  .chapter[data-pal="pilot"]    {--sky:#1e5f8e; --sky2:#4d8fc4; --accent:#e07b39; --accent2:#f09a5f; --tint:#e8f3fb;}
+  .chapter[data-pal="gas"]      {--sky:#37474f; --sky2:#607d8b; --accent:#b71c1c; --accent2:#d84a4a; --tint:#eceff1;}
+  .chapter[data-pal="heavier"]  {--sky:#33691e; --sky2:#689f38; --accent:#827717; --accent2:#a8a24a; --tint:#f2f8e9;}
+  .chapter[data-pal="around"]   {--sky:#00695c; --sky2:#26a69a; --accent:#b8860b; --accent2:#d4a017; --tint:#e2f2f0;}
+  .chapter[data-pal="space"]    {--sky:#4527a0; --sky2:#7c4dff; --accent:#e040fb; --accent2:#ea7ffb; --tint:#efe9fb;}
+  .chapter[data-pal="review"]   {--sky:#1f3864; --sky2:#4472c4; --accent:#b34700; --accent2:#e0641f; --tint:#f4efe3;}
+  .chapter .stamprow{text-align:center;}
+  .stamp{
+    display:inline-block; border:2px solid var(--accent); color:var(--accent);
+    padding:2px 10px; border-radius:4px; font-size:12px; letter-spacing:2px;
+    text-transform:uppercase; transform: rotate(-1.5deg); margin-bottom:10px; font-weight:bold;
+    background:var(--card);
+  }
+  h2{font-size:24px; color:var(--sky); margin:6px 0 4px; font-variant: small-caps;}
+  .years{font-size:13px; color:var(--accent); font-style:italic; margin-bottom:14px;}
+  .prose{font-size:16px; line-height:1.55; margin:0 auto 12px; max-width:740px; text-align:left;}
+  .prose b{color:var(--sky);}
+  .card{
+    background:var(--card); border:1.5px solid #d8c9a3; border-radius:10px;
+    padding:16px 18px; margin:14px auto; box-shadow: 0 2px 6px rgba(60,45,10,.08);
+    max-width:820px; text-align:left; border-top:4px solid var(--sky);
+  }
+  .card h3{color:var(--sky); margin-bottom:6px; font-size:17px;}
+  .card.center{text-align:center;}
+  .bookcard{background:#fffef8; border:1.5px solid #cbbf9b;}
+  .bookcard img{max-width:100%; border:1px solid #cbbf9b; border-radius:4px; display:block; margin:8px auto;}
+  .qbox{
+    border-left:4px solid var(--accent); background:var(--tint); padding:12px 16px;
+    margin:14px auto; font-size:16px; max-width:820px; text-align:left;
+  }
+  .choices{display:flex; flex-direction:column; gap:8px; margin:10px 0; max-width:820px;}
+  .choices button{
+    font-family:inherit; text-align:left; font-size:15px; padding:10px 14px;
+    border:1.5px solid var(--sky); background:var(--card); border-radius:8px;
+    cursor:pointer; transition: all .12s; line-height:1.35; color:var(--ink);
+  }
+  .choices button:hover:not(:disabled){background:var(--tint); transform:translateX(3px);}
+  .choices button:disabled{cursor:default;}
+  .choices button.correct{background:#e3f1e4; border-color:var(--good); font-weight:bold;}
+  .choices button.wrong{background:#f9e3e1; border-color:var(--bad); opacity:.85;}
+  .feedback{display:none; font-size:14.5px; line-height:1.5; padding:12px 14px; border-radius:8px; margin-top:8px; text-align:left;}
+  .feedback.show{display:block; animation: fadein .3s;}
+  .feedback.good{background:#e3f1e4; border:1.5px solid var(--good);}
+  .feedback.info{background:var(--tint); border:1.5px solid var(--sky2);}
+  .feedback.bad{background:#f9e3e1; border:1.5px solid var(--bad);}
+  .logline{
+    display:none; margin:18px auto 4px; padding:14px 16px; background:var(--tint);
+    border:1.5px dashed var(--gold); border-radius:8px; font-style:italic; font-size:15px;
+    max-width:820px; text-align:left;
+  }
+  .logline.show{display:block; animation: fadein .4s;}
+  .logline b{font-style:normal; color:var(--accent);}
+  /* log drawer */
+  #logtab{
+    position:fixed; right:0; top:38%; z-index:60; cursor:pointer;
+    background:var(--sky); color:#fff; border:none; border-radius:8px 0 0 8px;
+    font-family:inherit; font-size:13px; padding:12px 8px; writing-mode:vertical-rl;
+    letter-spacing:1px; box-shadow:-2px 0 8px rgba(0,0,0,.2);
+  }
+  #logtab.pulse{animation:pulse .8s 2;}
+  @keyframes pulse{50%{transform:scale(1.12);}}
+  #logdrawer{
+    position:fixed; right:0; top:0; height:100vh; width:min(430px,92vw); z-index:70;
+    background:#fffdf7; border-left:3px solid var(--gold); box-shadow:-6px 0 20px rgba(0,0,0,.25);
+    transform:translateX(105%); transition:transform .3s; padding:18px; overflow-y:auto; text-align:left;
+  }
+  #logdrawer.open{transform:none;}
+  #logdrawer h3{color:var(--sky); border-bottom:2px solid var(--gold); padding-bottom:6px; margin-bottom:10px;}
+  #logdrawer .entry{border-left:3px solid var(--sky2); background:var(--tint,#f4efe3); padding:8px 10px;
+    margin-bottom:8px; border-radius:0 6px 6px 0; font-size:13.5px; line-height:1.45;}
+  #logdrawer .entry b{color:var(--accent);}
+  #logdrawer .entry .chtag{font-size:11px; letter-spacing:1px; color:var(--sky); text-transform:uppercase; display:block;}
+  #logdrawer .empty{color:#7a6c4f; font-style:italic;}
+  #logclose{position:absolute; top:10px; right:12px; border:none; background:none; font-size:20px; cursor:pointer; color:var(--sky);}
+  .orderrow{display:flex; flex-wrap:wrap; gap:10px; margin:12px auto; justify-content:center; max-width:860px;}
+  .ordercard{
+    width:150px; background:var(--card); border:1.5px solid var(--sky); border-radius:8px;
+    padding:10px; text-align:center; cursor:pointer; font-size:14px; transition:all .12s; user-select:none;
+  }
+  .ordercard:hover{border-color:var(--accent);}
+  .ordercard .big{font-size:34px; display:block; margin-bottom:4px;}
+  .ordercard .slot{display:block; margin-top:6px; font-size:12px; color:var(--accent); font-weight:bold; min-height:16px;}
+  .ordercard.picked{outline:3px solid var(--accent);}
+  .fuelgrid{display:flex; flex-wrap:wrap; gap:14px; margin:12px 0; justify-content:center;}
+  .fuel{
+    width:118px; background:var(--card); border:2px solid #d8c9a3; border-radius:10px;
+    padding:8px; text-align:center; cursor:pointer; transition:all .15s; user-select:none;
+  }
+  .fuel:hover{border-color:var(--accent); transform:translateY(-3px);}
+  .fuel img{width:100%; height:78px; object-fit:contain;}
+  .fuel .fname{font-size:12.5px; font-weight:bold; margin-top:4px;}
+  .fuel.selected{border-color:var(--good); box-shadow:0 0 0 3px #cfe8d1;}
+  .firezone{
+    margin:14px 0; border:2px dashed var(--accent); border-radius:12px; min-height:150px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    background:#fff8ef; padding:14px; text-align:center; font-size:14px;
+  }
+  .fire{display:none; font-size:44px;}
+  .fire.burning{display:block; animation: flicker .5s infinite alternate;}
+  @keyframes flicker{from{transform:scale(1) rotate(-3deg);} to{transform:scale(1.15) rotate(3deg);}}
+  .gauges{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin-top:6px; width:100%;}
+  .gauge{width:200px; font-size:12px; text-align:center;}
+  .bar{height:14px; background:#e5dcc5; border-radius:7px; overflow:hidden; border:1px solid #c9b98e;}
+  .bar > div{height:100%; width:0%; transition:width .3s;}
+  .liftbar > div{background:linear-gradient(90deg,#7fb069,#2e7d32);}
+  .smokebar > div{background:linear-gradient(90deg,#999,#444);}
+  .gasrow{display:flex; gap:14px; margin:12px 0; flex-wrap:wrap; justify-content:center;}
+  .gascard{flex:1; min-width:220px; max-width:340px; background:var(--card); border:2px solid #d8c9a3;
+    border-radius:10px; padding:14px; cursor:pointer; transition:all .15s; text-align:left;}
+  .gascard:hover{border-color:var(--accent);}
+  .gascard.selected{border-color:var(--good); box-shadow:0 0 0 3px #cfe8d1;}
+  .gascard h3{font-size:17px; margin-bottom:6px; color:var(--sky);}
+  .gascard .formula{font-size:24px; font-weight:bold; color:var(--accent); margin-bottom:6px;}
+  .balloon-sim-wrap{background:linear-gradient(180deg,#a8c8e8 0%, #cfe3f2 60%, #d9c9a8 60.2%, #cbb58b 100%);
+    border:2px solid var(--sky); border-radius:12px; position:relative; overflow:hidden; max-width:860px; margin:0 auto;}
+  canvas#balloonCanvas{display:block; width:100%; height:340px;}
+  .simctl{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin:10px 0; font-size:14px;}
+  .simctl button{
+    font-family:inherit; font-size:14px; padding:9px 18px; cursor:pointer; border-radius:8px;
+    border:2px solid var(--sky); background:var(--card); color:var(--sky); font-weight:bold;
+  }
+  .simctl button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .simmsg{font-size:13.5px; font-style:italic; min-height:20px; text-align:center;}
+  .videowrap{max-width:640px; margin:12px auto;}
+  .videowrap iframe{width:100%; aspect-ratio:16/9; border:2px solid var(--sky); border-radius:8px; background:#000;}
+  .timeline{display:flex; gap:0; overflow-x:auto; padding:14px 4px; margin:14px auto; max-width:860px;}
+  .tl{min-width:128px; flex:0 0 auto; border-top:4px solid var(--sky); padding:8px 10px; position:relative; font-size:12.5px; text-align:left;}
+  .tl::before{content:''; position:absolute; top:-7px; left:0; width:10px; height:10px; background:var(--accent); border-radius:50%;}
+  .tl b{display:block; font-size:15px; color:var(--sky);}
+  .endnote{font-size:15px; line-height:1.6; background:#fbf7ec; border:1.5px dashed var(--gold);
+    border-radius:10px; padding:16px 18px; margin:14px auto; max-width:820px; text-align:left;}
+  .celebrate{position:fixed; inset:0; pointer-events:none; z-index:99;}
+  .confetti{position:absolute; width:8px; height:12px; top:-20px; animation: drop linear forwards;}
+  @keyframes drop{to{transform:translateY(105vh) rotate(720deg);}}
+  .hint{font-size:12.5px; color:#7a6c4f; font-style:italic;}
+  .imgcap{font-size:12px; color:#7a6c4f; font-style:italic; margin-top:4px; text-align:center;}
+  .pairgrid{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:12px 0;}
+  .pair{width:170px; padding:10px 12px; border:2px solid var(--sky); border-radius:8px; background:var(--card);
+    cursor:pointer; font-size:14.5px; text-align:center; transition:all .12s; user-select:none;}
+  .pair:hover{border-color:var(--accent);}
+  .pair.veh{border-bottom-width:5px;}
+  .pair.sel{outline:3px solid var(--accent);}
+  .pair.matched{background:#e3f1e4; border-color:var(--good); opacity:.75; cursor:default;}
+  .pair.wrongpick{animation:shake .4s;}
+  @keyframes shake{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  .adaptrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px auto;max-width:860px;}
+  .adaptcol{flex:1;min-width:190px;border:2px dashed var(--sky2);border-radius:10px;padding:8px;background:rgba(255,255,255,.45);}
+  .colhead{font-size:12px;font-weight:bold;color:var(--sky);text-align:center;margin-bottom:6px;letter-spacing:.5px;}
+  .colbody{min-height:60px;display:flex;flex-direction:column;gap:6px;}
+  .adaptcard{background:var(--card);border:1.5px solid var(--sky);border-radius:8px;padding:8px 10px;font-size:14px;cursor:pointer;text-align:center;transition:all .12s;user-select:none;}
+  .adaptcard:hover{border-color:var(--accent);}
+  .adaptcard.adaptok{background:#e3f1e4;border-color:var(--good);}
+  .adaptcard.adaptbad{background:#f9e3e1;border-color:var(--bad);}
+  .adaptcard.sel{outline:3px solid var(--accent);transform:scale(1.03);}
+  .adaptcol{cursor:pointer;}
+  .paxrow{position:relative;display:flex;justify-content:space-between;gap:110px;margin:14px 4px;}
+  .paxcol{display:flex;flex-direction:column;gap:10px;flex:0 0 44%;}
+  .paxcol .pair{width:100%;}
+  .openblock textarea{display:block;width:100%;max-width:640px;margin:6px auto;font-family:inherit;font-size:14.5px;line-height:1.4;padding:8px 10px;border-radius:8px;border:1.5px solid var(--sky2);background:rgba(255,255,255,.75);color:var(--ink);resize:vertical;}
+  .videowrap video{width:100%;aspect-ratio:16/9;border:2px solid var(--sky);border-radius:8px;background:#000;display:block;}
+  @media (max-width:640px){ .ordercard{width:46%;} .fuel{width:30%;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>✈ The Long Way Up</h1>
+  <div class="sub">A flight-history workshop: from the first wings to the edge of space. Fill your logbook at every stage.</div>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<button id="logtab" type="button">📖 LOGBOOK · <span id="logcount">0</span>/<span id="logtotal">9</span></button>
+<aside id="logdrawer">
+  <button id="logclose" type="button">✕</button>
+  <h3>✈ Flight Logbook</h3>
+  <div id="loglist"><div class="empty">No entries yet. Finish each chapter to collect its logbook line.</div></div>
+</aside>
+<script>
+/* ============ THE LONG WAY UP v2 — engine ============ */
+const main = document.getElementById('main');
+const tabsEl = document.getElementById('tabs');
+const doneSet = new Set();
+const LOG_ENTRIES = [];
+
+const CH = [
+ {id:'sky', stamp:'Chapter 0', title:'The Empty Sky', years:'For the first ~3.8 billion years', icon:'🌌', pal:'sky'},
+ {id:'jumpers', stamp:'Chapter 1', title:'Tower Jumpers', years:'Legends, 875 – 1010 CE, and one Italian dreamer', icon:'🪶', pal:'jumpers'},
+ {id:'workshop', stamp:'Chapter 2', title:'The Montgolfier Workshop', years:'Annonay & Versailles, France — 1783', icon:'🔥', pal:'workshop'},
+ {id:'pilotschool', stamp:'Chapter 3', title:'Pilot School', years:'Paris, 21 November 1783 — and a problem nobody solved', icon:'🎈', pal:'pilot'},
+ {id:'gasrace', stamp:'Chapter 4', title:'The Gas Race', years:'1852 – 1937: steering the sky, betting on hydrogen', icon:'🛸', pal:'gas'},
+ {id:'heavier', stamp:'Chapter 5', title:'Heavier Than Air', years:'Kitty Hawk 1903 — and the age of jets', icon:'🛩', pal:'heavier'},
+ {id:'space', stamp:'Chapter 6', title:'To Space and Back', years:'1961 – today — the fuel problem', icon:'🚀', pal:'space'},
+ {id:'review', stamp:'Chapter 7', title:'Review: The Whole Story', years:'One timeline, one quiz', icon:'🧭', pal:'review'},
+];
+
+/* ---- helpers ---- */
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+function celebrate(){ const c=el('<div class="celebrate"></div>'); const cols=['#b34700','#c9a227','#2e7d32','#274c77','#e0641f'];
+  for(let i=0;i<36;i++){ const p=el('<div class="confetti"></div>'); p.style.left=Math.random()*100+'vw';
+    p.style.background=cols[i%cols.length]; p.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    p.style.animationDelay=(Math.random()*.4)+'s'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3400); }
+
+function choiceBlock(opts){
+  const wrap = el(`<div class="card"></div>`);
+  wrap.appendChild(el(`<div class="qbox">${opts.q}</div>`));
+  const box = el(`<div class="choices" style="margin-left:auto;margin-right:auto;"></div>`);
+  const fb = el(`<div class="feedback"></div>`);
+  let answered=false;
+  opts.choices.forEach(c=>{
+    const b = el(`<button type="button"></button>`); b.textContent=c.t;
+    b.onclick=()=>{
+      if(answered && !opts.multi) return;
+      if(c.ok){
+        b.classList.add('correct'); fb.className='feedback show good'; fb.innerHTML=c.fb; answered=true;
+        box.querySelectorAll('button').forEach(x=>x.disabled=true);
+        if(opts.log) showLog(opts.log);
+        if(c.log) showLog(c.log);
+        celebrate();
+      } else {
+        b.classList.add('wrong'); b.disabled=true;
+        fb.className='feedback show info'; fb.innerHTML=c.fb;
+      }
+    };
+    box.appendChild(b);
+  });
+  wrap.appendChild(box); wrap.appendChild(fb);
+  return wrap;
+}
+
+/* ---- open-ended block: type or say, then compare with a model answer ---- */
+function openBlock(q, model, opts){
+  opts = opts || {};
+  const wrap = el(`<div class="card openblock"></div>`);
+  wrap.appendChild(el(`<div class="qbox">${q}</div>`));
+  wrap.appendChild(el(`<div class="hint" style="max-width:640px;margin:0 auto 4px;text-align:center;">Answer out loud first (typing a few words is optional) — then compare with the model answer.</div>`));
+  const ta = el(`<textarea rows="2" placeholder="Optional: jot your answer here…"></textarea>`);
+  const btn = el(`<button type="button" style="font-family:inherit;font-size:14.5px;padding:9px 20px;cursor:pointer;border-radius:8px;border:2px solid var(--sky);background:var(--card);color:var(--sky);font-weight:bold;display:block;margin:8px auto 0;">Compare with the model answer</button>`);
+  const fb = el(`<div class="feedback"></div>`);
+  let done=false;
+  btn.onclick=()=>{ if(done) return; done=true; btn.disabled=true;
+    fb.className='feedback show good'; fb.innerHTML='<b>Model answer:</b> '+model;
+    if(opts.log) showLog(opts.log);
+    celebrate(); };
+  wrap.appendChild(ta); wrap.appendChild(btn); wrap.appendChild(fb);
+  return wrap;
+}
+
+/* ---- logbook drawer ---- */
+function showLog(text, id){
+  id = id || currentId;
+  const ch = CH.find(c=>c.id===id);
+  if(!LOG_ENTRIES.find(e=>e.id===id)){
+    LOG_ENTRIES.push({id, tag: ch ? ch.stamp+': '+ch.title : 'Log', text});
+    const list = document.getElementById('loglist');
+    if(LOG_ENTRIES.length===1) list.innerHTML='';
+    list.appendChild(el(`<div class="entry"><span class="chtag">${ch.stamp} — ${ch.title}</span>${text}</div>`));
+    document.getElementById('logcount').textContent = LOG_ENTRIES.length;
+    const tab=document.getElementById('logtab'); tab.classList.remove('pulse'); void tab.offsetWidth; tab.classList.add('pulse');
+  }
+  const local=document.querySelector('#ch-'+id+' .logline');
+  if(local){ local.innerHTML=text; local.classList.add('show'); }
+  doneSet.add(id); renderTabs();
+}
+document.getElementById('logtab').onclick=()=>document.getElementById('logdrawer').classList.toggle('open');
+document.getElementById('logclose').onclick=()=>document.getElementById('logdrawer').classList.remove('open');
+
+let currentId=null;
+function renderTabs(){
+  tabsEl.innerHTML='';
+  CH.forEach((c)=>{
+    const b=document.createElement('button');
+    b.textContent=`${c.icon} ${c.title}`;
+    if(doneSet.has(c.id)) b.classList.add('done');
+    if(c.id===currentId) b.classList.add('active');
+    b.onclick=()=>showChapter(c.id);
+    tabsEl.appendChild(b);
+  });
+}
+function showChapter(id){
+  currentId=id; renderTabs();
+  document.querySelectorAll('.chapter').forEach(n=>n.classList.remove('active'));
+  const n=document.getElementById('ch-'+id); if(n) n.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='pilotschool') initSim();
+  if(id==='heavier') initBernoulli();
+  if(id==='space') initRocket();
+}
+
+/* ============ CHAPTER BUILDERS ============ */
+const BUILDERS = {};
+
+/* ---------- CH 0: THE EMPTY SKY ---------- */
+BUILDERS.sky = () => {
+  const w = el(`<div class="chapter" id="ch-sky" data-pal="sky"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 0</span></div>
+    <h2>The Empty Sky</h2>
+    <div class="years">The first 3.8 billion years</div>
+    <p class="prose">Look up. For almost the whole history of life on Earth, the sky was <b>completely empty</b>.
+    Life began in the oceans about 3.8 billion years ago, and for billions of years nothing — not one single creature —
+    ever left the ground or the water. No wings. No flight. Just wind and clouds.</p>
+    <p class="prose">Then evolution started tinkering. Put these four groups of flyers in the order they
+    <b>first appeared</b> — oldest first. (Don't peek at the dates. Guess from what you know.)</p>
+    <div class="orderrow" id="ordrow"></div>
+    <div class="feedback" id="ordfb" style="max-width:820px;margin-left:auto;margin-right:auto;"></div>
+    <div class="logline"></div>`;
+  const flyers = [
+    {icon:'🦋', name:'Insects', when:'~320 million years ago', fact:'The first dragonflies had wingspans of 70 cm — as wide as a cat is long. The air was richer in oxygen back then.'},
+    {icon:'🦖', name:'Pterosaurs', when:'~230 million years ago', fact:'Flying reptiles, not dinosaurs. The biggest, Quetzalcoatlus, stood as tall as a giraffe — the largest flyer ever.'},
+    {icon:'🐦', name:'Birds', when:'~150 million years ago', fact:'The first bird, Archaeopteryx, had teeth, claws on its wings, and feathers. A small dinosaur that had figured out the wing trick.'},
+    {icon:'🦇', name:'Bats', when:'~50 million years ago', fact:'The last of the four — and the only mammal that truly flies. (Flying squirrels only glide. Cheaters.)'},
+  ];
+  const order=[0,1,2,3];
+  const disp=[2,0,3,1];
+  let nextSlot=0;
+  const row=w.querySelector('#ordrow'), fb=w.querySelector('#ordfb');
+  disp.forEach(ix=>{
+    const f=flyers[ix];
+    const card=el(`<div class="ordercard" data-ix="${ix}"><span class="big">${f.icon}</span>${f.name}<span class="slot"></span></div>`);
+    card.onclick=()=>{
+      if(card.dataset.done) return;
+      if(ix===order[nextSlot]){
+        card.dataset.done='1'; card.classList.remove('picked');
+        card.querySelector('.slot').textContent = `#${nextSlot+1} · ${f.when}`;
+        nextSlot++;
+        if(nextSlot===4){
+          fb.className='feedback show good';
+          fb.innerHTML=`<b>Correct order!</b><br>${flyers.map(f=>`${f.icon} <b>${f.name}</b> — ${f.fact}`).join('<br>')}`;
+          showLog(`For most of Earth's history the sky was empty. Then flight appeared <b>four separate times</b>: insects (~320M yrs ago), pterosaurs (~230M), birds (~150M), bats (~50M). Evolution kept reinventing wings.`);
+          celebrate();
+        }
+      } else {
+        card.classList.add('picked'); fb.className='feedback show bad';
+        fb.textContent='Not that early! Think: which of these is the simplest body plan? Resetting your pick…';
+        setTimeout(()=>card.classList.remove('picked'),700);
+      }
+    };
+    row.appendChild(card);
+  });
+
+  /* --- adaptations sorting task --- */
+  w.insertBefore(el(`<p class="prose" style="margin-top:16px;">Flight never came for free — every flyer had to
+    <b>evolve special equipment</b> first. Sort these body features: click a card to move it between the boxes,
+    then press CHECK.</p>`), w.querySelector('.logline'));
+  w.insertBefore(el(`<div class="adaptrow">
+    <div class="adaptcol"><div class="colhead">✅ FOR FLIGHT</div><div class="colbody" id="adaptYes"></div></div>
+    <div class="adaptcol"><div class="colhead">🃏 UNSORTED — click a card to move it</div><div class="colbody" id="adaptPool"></div></div>
+    <div class="adaptcol"><div class="colhead">❌ NOT FOR FLIGHT</div><div class="colbody" id="adaptNo"></div></div>
+  </div>`), w.querySelector('.logline'));
+  w.insertBefore(el(`<div class="simctl"><button id="adaptcheck" type="button">✔ CHECK MY SORTING</button></div>`), w.querySelector('.logline'));
+  w.insertBefore(el(`<div class="feedback" id="adaptfb" style="max-width:820px;margin-left:auto;margin-right:auto;"></div>`), w.querySelector('.logline'));
+  const ADAPT=[
+    {t:'Hollow bones', fly:true, why:'Same strength at a fraction of the weight — a bird\u2019s skeleton is full of air spaces.'},
+    {t:'Feathers', fly:true, why:'Light, strong, and each one can be tilted — wing surface and airbrakes in one material.'},
+    {t:'Enormous chest muscles', fly:true, why:'Flapping is a full-body war against gravity; flight muscle can be a third of a bird\u2019s weight.'},
+    {t:'Fingers stretched into a wing frame', fly:true, why:'Pterosaurs and bats built wings on super-long fingers holding a skin sail.'},
+    {t:'Gills', fly:false, why:'They extract oxygen from WATER — the opposite job from flying.'},
+    {t:'A big muscular tail', fly:false, why:'A fish\u2019s engine and rudder — built for swimming, dead weight in the sky.'},
+    {t:'A pouch for carrying babies', fly:false, why:'A kangaroo\u2019s luggage — charming on the ground, hopeless in the air.'},
+    {t:'Thick fur for cold winters', fly:false, why:'Warm but heavy — every gram must be lifted on every single wingbeat.'},
+  ];
+  const bYes=w.querySelector('#adaptYes'), bNo=w.querySelector('#adaptNo'), bPool=w.querySelector('#adaptPool');
+  const cols=[bYes,bNo,bPool];
+  let selCard=null;
+  function moveTo(card,col){
+    col.appendChild(card);
+    card.classList.remove('sel'); if(selCard===card) selCard=null;
+  }
+  ADAPT.forEach((a,i)=>{
+    const c=el(`<div class="adaptcard" data-i="${i}" draggable="true">${a.t}</div>`);
+    c.onclick=(ev)=>{ ev.stopPropagation();
+      if(c.dataset.done) return;
+      if(selCard===c){ selCard=null; c.classList.remove('sel'); return; }
+      if(selCard) selCard.classList.remove('sel');
+      selCard=c; c.classList.add('sel');
+    };
+    c.ondragstart=(ev)=>{ ev.dataTransfer.setData('text/plain', String(i)); };
+    bPool.appendChild(c);
+  });
+  cols.forEach(col=>{
+    col.ondragover=(ev)=>ev.preventDefault();
+    col.ondrop=(ev)=>{ ev.preventDefault();
+      const k=+ev.dataTransfer.getData('text/plain');
+      const card=w.querySelector(`.adaptcard[data-i="${k}"]`);
+      if(card && !card.dataset.done) moveTo(card,col); };
+    col.onclick=()=>{ if(selCard && !selCard.dataset.done) moveTo(selCard,col); };
+  });
+  w.querySelector('#adaptcheck').onclick=()=>{
+    const fb=w.querySelector('#adaptfb');
+    const cards=[...w.querySelectorAll('.adaptcard')];
+    if(cards.some(c=>c.parentElement===bPool)){
+      fb.className='feedback show info'; fb.textContent='Sort every card first — nothing should stay in the middle box.'; return; }
+    let wrong=[];
+    cards.forEach(c=>{ const a=ADAPT[+c.dataset.i]; const inYes=c.parentElement===bYes;
+      c.dataset.done='1';
+      if(inYes===a.fly){ c.classList.add('adaptok'); } else { c.classList.add('adaptbad'); wrong.push(a); } });
+    if(wrong.length===0){
+      fb.className='feedback show good';
+      fb.innerHTML='<b>Perfect sorting!</b><br>'+ADAPT.map(a=>`<b>${a.t}</b> — ${a.why}`).join('<br>');
+      celebrate();
+    } else {
+      fb.className='feedback show bad';
+      fb.innerHTML='Not quite — look at these:<br>'+wrong.map(a=>`<b>${a.t}</b> belongs in <b>${a.fly?'FOR FLIGHT':'NOT FOR FLIGHT'}</b>: ${a.why}`).join('<br>');
+    }
+  };
+  return w;
+};
+
+/* ---------- CH 1: TOWER JUMPERS ---------- */
+BUILDERS.jumpers = () => {
+  const w = el(`<div class="chapter" id="ch-jumpers" data-pal="jumpers"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 1</span></div>
+    <h2>Tower Jumpers</h2>
+    <div class="years">A myth, a tower in Spain, a monk in England, and a genius in Italy</div>
+    <p class="prose">Before anyone could fly, humans had to want it badly enough to <b>jump off things</b>.
+    For thousands of years the dream lived in myths — and then people started actually trying it.</p>
+    <div class="card"><b>🕯 The myth: Icarus (ancient Greece).</b><br>
+    Icarus and his father Daedalus escape a prison island with wings of feathers and wax.
+    The boy flies higher and higher — the sun melts the wax — and he falls into the sea.
+    For centuries people read this as a warning about pride. Engineers read it differently:
+    <i>wax was a terrible material choice.</i></div>
+    <div class="card"><b>🕌 Abbas Ibn Firnas — Córdoba, 875 CE.</b><br>
+    A polymath in Muslim Spain: he covered his body with feathers, strapped on a wooden frame,
+    and jumped from a tower. The reports say he flew or glided some distance and came down alive —
+    one of the first recorded flight attempts in history, roughly 900 years before the Wright brothers.</div>
+    <div class="card"><b>⛪ Eilmer of Malmesbury — England, ~1010 CE.</b><br>
+    A monk who strapped wings to his hands and feet and jumped from the tower of Malmesbury Abbey.
+    He actually <b>glided about 200 meters</b> — over the whole valley — before crashing and breaking both legs.
+    He survived, and reportedly blamed his failure on forgetting to add a tail.</div>
+    <div class="card"><b>📓 Leonardo da Vinci — Italy, ~1490s.</b><br>
+    Leonardo filled notebooks with flying machines: giant bat-shaped wings a man would flap,
+    spiral helicopters, parachutes. He figured out that human arms were far too weak to flap big wings.
+    He never built or flew any of it — but he understood the problem.</div>
+    <p class="prose">Three real attempts, one genius — and they all failed. You're the accident investigator.
+    What exactly went wrong?</p>
+    <div id="autopsy"></div>
+    <div class="logline"></div>`;
+  const aut = w.querySelector('#autopsy');
+  aut.appendChild(choiceBlock({
+    q:`<b>Case 1 — Eilmer glided 200 m and crashed.</b> He himself said he forgot "the tail". What did he actually lack?`,
+    choices:[
+      {t:'Stronger leg muscles for the take-off', ok:false, fb:'His legs were fine — he got airborne and crossed a whole valley. The problem came later.'},
+      {t:'A way to steer and balance — wings alone can\u2019t control a glide', ok:true, fb:'Exactly. A flying body needs control surfaces (a tail, something to pitch and steer with). Wings give you lift; <b>control</b> keeps you pointing where you want. This ingredient will decide the whole history of flight.'},
+      {t:'Feathers that were too heavy', ok:false, fb:'Weight matters, but his glide proves the wings worked. Think about what happens <i>after</i> the jump.'},
+    ]}));
+  aut.appendChild(choiceBlock({
+    q:`<b>Case 2 — Why can\u2019t a human just flap wings like a bird?</b>`,
+    choices:[
+      {t:'Air was thinner in the past', ok:false, fb:'Air is air. Eilmer\u2019s glide already shows the air can hold a human.'},
+      {t:'Our arm and chest muscles are far too weak for the size of wings we\u2019d need', ok:true, fb:'Right. A bird\u2019s flight muscle is a huge fraction of its whole body — ours isn\u2019t built for it. Leonardo spotted this 500 years ago. Humans can\u2019t flap; we\u2019ll need a <b>different source of power</b>.'},
+      {t:'Humans are simply too tall', ok:false, fb:'Height isn\u2019t the issue — strength-to-weight is.'},
+    ]}));
+  aut.appendChild(choiceBlock({
+    q:`<b>Case 3 — Leonardo figured out something the jumpers never did. What was it?</b>`,
+    choices:[
+      {t:'That the sun melts wax', ok:false, fb:'That\u2019s Icarus\u2019s lesson — a materials problem, not a flight plan.'},
+      {t:'That heavier-than-air machines should copy feathers exactly', ok:false, fb:'He drew feathered wings, but his deeper insight was the opposite: copy the <i>physics</i>, not the bird.'},
+      {t:'That beating gravity with muscle is a dead end — you must borrow power from something else', ok:true, fb:'Precisely. Don\u2019t fight physics with biceps. Find an outside power source (later: engines). For now, though, someone would find an even sneakier way — not fighting gravity at all…'},
+    ],
+    log:`The tower jumpers all failed the same way: <b>no control, not enough power</b>. The dream needed a new idea — and it came from a paper-maker watching his fireplace.`}));
+  return w;
+};
+
+/* ---------- CH 2: THE MONTGOLFIER WORKSHOP ---------- */
+BUILDERS.workshop = () => {
+  const w = el(`<div class="chapter" id="ch-workshop" data-pal="workshop"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 2</span></div>
+    <h2>The Montgolfier Workshop</h2>
+    <div class="years">Annonay &amp; Versailles, France — 1783</div>
+    <p class="prose">Here is the moment the sky stopped being empty for humans. It began, as it should, with a
+    paper-maker watching his fireplace. Predict first, test everything — the workshop only checks your final click.</p>
+    <div id="wsp"></div>
+    <div class="logline"></div>`;
+  const c = w.querySelector('#wsp');
+
+  c.appendChild(choiceBlock({
+    q:`Why were animals, not people, the passengers in one of the first public balloon flights?`,
+    choices:[
+      {t:'a. No human beings had volunteered to participate', ok:false, fb:'Tempting — but there were plenty of daredevils in 1783. This wasn\u2019t about volunteers.'},
+      {t:'b. The balloon was too small to hold a person', ok:false, fb:'The A\u00e9rostat R\u00e9veillon was a 57-foot giant — it could have held several people.'},
+      {t:'c. No one was sure that living creatures could breathe at high altitudes', ok:true, fb:'\u2705 Correct. Nobody knew what "up there" would do to a body. The animals were the experiment that answered the question before any human risked it.'},
+      {t:'d. The brothers wanted to be the first passengers themselves', ok:false, fb:'They never rode their own balloons at all — their first passengers were the animals.'},
+    ]}));
+
+  c.appendChild(choiceBlock({
+    q:`First things first: why do sparks and smoke rise from a fire at all?`,
+    choices:[
+      {t:'The fire heats the air around it; that air spreads out, becomes lighter, and is pushed up by the cooler air around it', ok:true, fb:'Yes — and this is the whole secret of the chapter. Heating air makes it spread out (same air, more space), so a balloon-full of hot air <b>weighs less</b> than the cold air it pushes aside. The cold air pushes it up — the same push that holds a beach ball at the surface of a pool. That push has a name: <b>buoyancy</b>. Air floats in air.'},
+      {t:'Smoke particles are less dense than clean air, so they drift upward on their own', ok:false, fb:'That sounds reasonable — and it is close to what the Montgolfiers believed. But clean air, once heated, rises without any smoke in it at all. You will prove that below.'},
+      {t:'The flame creates suction that pulls light things up toward the sky', ok:false, fb:'Nothing is pulling. Something is pushing from below — think of a bubble rising in water: the water underneath pushes it up.'},
+    ]}));
+
+  c.appendChild(choiceBlock({
+    q:`Joseph built a thin wooden cube about a meter wide, covered it with lightweight fabric, and lit a fire beneath it. Predict: what happens?`,
+    choices:[
+      {t:'It stays on the ground — a wooden box is far too heavy to fly', ok:false, fb:'Heavy compared to what? If the air inside gets hot, the cube pushes aside cold air that weighs MORE than the whole cube.'},
+      {t:'It rises', ok:true, fb:'It shot straight up to the ceiling — to Joseph\u2019s delight. A box of hot air can fly. No wings, no flapping, no jumping. <b>The sky could be tricked, not beaten.</b>'},
+      {t:'It catches fire immediately', ok:false, fb:'The fabric was kept at a safe distance — the cube survived, and it flew.'},
+    ]}));
+
+  c.appendChild(choiceBlock({
+    q:`If a 1-meter cube of hot air flies, will a balloon the size of a 10-story building (about 30,000 cubic feet, 500 pounds of linen and paper) rise too?`,
+    choices:[
+      {t:'Yes — a bigger balloon pushes aside more cold air, and the upward push grows with its size', ok:true, fb:'Correct. On 4 June 1783, before the whole town of Annonay, the giant balloon rose high and flew 10 minutes over more than a mile. Bigger volume means more "borrowed lift". The age of flight had started.'},
+      {t:'No — buoyancy only works for small, light objects', ok:false, fb:'There\u2019s no size limit on buoyancy — whales float in water, and water pushes them up for the same reason.'},
+      {t:'Only if it is sewn from much lighter fabric than the cube had', ok:false, fb:'Material weight matters, but the air inside matters more: the same balloon full of cold air would sit on the ground.'},
+    ]}));
+
+  /* --- fuel bench --- */
+  const bench = el(`<div class="card"><b>🔥 The fuel bench.</b> The brothers burned <i>damp straw, wood,
+  wool, and even old shoes</i> — because they wanted SMOKE. Try their fuels yourself, and compare them:
+  empty the fire pit any time to start a fair comparison.<br>
+  <span class="hint">Watch the two gauges: SMOKE and LIFT. You are looking for a pattern.</span>
+  <div class="fuelgrid" id="fuels"></div>
+  <div class="firezone" id="firezone"><div class="fire" id="fire">🔥</div><div id="firetxt">The fire pit is empty. Add fuel.</div>
+    <div class="gauges"><div class="gauge">SMOKE<div class="bar smokebar"><div id="smk"></div></div></div>
+    <div class="gauge">LIFT<div class="bar liftbar"><div id="lft"></div></div></div></div>
+    <div class="feedback" id="benchfb" style="width:100%"></div>
+  </div>
+  <div class="simctl"><button id="benchreset" type="button">\u21ba EMPTY THE FIRE PIT</button></div></div>`);
+  c.appendChild(bench);
+  const FUELS = [
+    {img:'fuel-straw.png', name:'Dry straw', smoke:70, lift:75, note:'Burns fast and hot — and very smoky. This was the Montgolfiers\u2019 favourite.'},
+    {img:'fuel-wood.png', name:'Wood', smoke:40, lift:60, note:'Steady heat, decent burn time, moderate smoke.'},
+    {img:'fuel-wool.png', name:'Wool', smoke:85, lift:55, note:'Burns slowly with thick, foul, VERY smoky flames. They really burned old wool.'},
+    {img:'fuel-shoe.png', name:'An old shoe', smoke:95, lift:30, note:'Acrid black smoke, weak heat, terrible smell — the brothers burned these too. Desperate times.'},
+  ];
+  let smoke=0, lift=0, tried=0;
+  const smk=bench.querySelector('#smk'), lft=bench.querySelector('#lft'), fb=bench.querySelector('#benchfb'),
+        fire=bench.querySelector('#fire'), ftxt=bench.querySelector('#firetxt');
+  const grid=bench.querySelector('#fuels');
+  FUELS.forEach(f=>{
+    const card=el(`<div class="fuel"><img src="${f.img}" alt="${f.name}"><div class="fname">${f.name}</div></div>`);
+    card.onclick=()=>{
+      if(card.dataset.used) return; card.dataset.used='1'; card.style.opacity=.45; tried++;
+      fire.classList.add('burning'); ftxt.textContent='';
+      smoke=Math.min(100, smoke*0.6 + f.smoke); lift=Math.min(100, lift*0.6 + f.lift);
+      smk.style.width=smoke+'%'; lft.style.width=lift+'%';
+      fb.className='feedback show info'; fb.innerHTML=f.note;
+      if(tried>=2){
+        setTimeout(()=>{
+          fb.className='feedback show good';
+          fb.innerHTML=`<b>See the pattern?</b> The smoke gauge and the lift gauge do <b>not</b> move together.
+          The old shoe filled the sky with smoke and barely lifted anything. So smoke can't be the magic ingredient —
+          <b>heat is</b>.`;
+        }, 900);
+      }
+    };
+    grid.appendChild(card);
+  });
+  bench.querySelector('#benchreset').onclick=()=>{
+    smoke=0; lift=0; tried=0;
+    smk.style.width='0%'; lft.style.width='0%';
+    fire.classList.remove('burning'); ftxt.textContent='The fire pit is empty. Add fuel.';
+    fb.className='feedback'; fb.innerHTML='';
+    grid.querySelectorAll('.fuel').forEach(x=>{ delete x.dataset.used; x.style.opacity=1; });
+  };
+
+  c.appendChild(choiceBlock({
+    q:`The pit is yours now. You need steady, strong heat for a 25-minute flight over Paris — which fuel do you choose?`,
+    choices:[
+      {t:'Dry straw', ok:true, fb:'\u2705 The Montgolfiers\u2019 own choice. It burns fast and hot, giving the best lift of the four — the smoke hardly matters. Compare the LIFT gauge: straw beats wood, wool, and especially the shoe.'},
+      {t:'Wool', ok:false, fb:'Wool makes the thickest smoke of all — and look at the lift gauge when it burns. Smoke is not lift.'},
+      {t:'An old shoe', ok:false, fb:'Maximum smoke, miserable lift. The shoe is the whole lesson in one fuel.'},
+      {t:'Wood', ok:false, fb:'Wood is decent — steady and moderate. But it never reaches the lift of burning straw.'},
+    ]}));
+
+  c.appendChild(choiceBlock({
+    q:`The brothers were sure that smoke itself — a special "Montgolfier gas" — provided the lift, so they burned shoes and wool for extra smoke. You are the scientist in 1785. How do you settle whether smoke or heat does the lifting?`,
+    choices:[
+      {t:'Heat the same balloon with a clean flame that makes no smoke at all, and see if it still rises', ok:true, fb:'That\u2019s the experiment — and the result: it rises beautifully. Heat, not smoke, was the magic all along: heated air inside becomes less dense than the cooler air outside, and the balloon rises. The Montgolfier "special gas" was just\u2026 hot air.'},
+      {t:'Make the fire twice as smoky and check whether the balloon flies twice as high', ok:false, fb:'That would only test MORE smoke, not whether smoke is needed at all. You need a comparison with no smoke.'},
+      {t:'Collect the smoke in a jar and weigh it against clean air', ok:false, fb:'A jar of smoke would weigh almost the same as a jar of air — the scale can\u2019t settle this. The balloon itself is the experiment.'},
+    ]}));
+
+  c.appendChild(openBlock(
+    `So what was <b>actually</b> making the balloons float? Explain it in your own words — out loud is best.`,
+    `Heat. Warming the air inside the envelope makes it spread out and become less dense than the cooler air outside — and the cooler, heavier air pushes the balloon up (that push is buoyancy). The famous "Montgolfier gas" was nothing but hot air.`));
+
+  /* --- passengers: match the real crew (animals left, reasons right, connected by lines) --- */
+  const paxWrap = el(`<div class="card"><b>🐑 The crew of the A\u00e9rostat R\u00e9veillon.</b> The real flight carried
+  a rooster, a sheep and a duck — each chosen for a specific job. Tap an animal, then tap the job it was hired to do.
+  <div class="paxrow" id="paxrow">
+    <div class="paxcol" id="paxanimals"></div>
+    <svg id="paxsvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></svg>
+    <div class="paxcol" id="paxreasons"></div>
+  </div>
+  <div class="feedback" id="paxfb"></div></div>`);
+  c.appendChild(paxWrap);
+  const ANIMALS=[
+    {id:'sheep', t:'🐑 Sheep'},
+    {id:'duck', t:'🦆 Duck'},
+    {id:'rooster', t:'🐓 Rooster'},
+  ];
+  const JOBS=[
+    {id:'rooster', t:'A bird that normally stays low — the "nothing should go wrong" control'},
+    {id:'sheep', t:'A mammal about the size of a human — the closest stand-in for a person'},
+    {id:'duck', t:'A bird that flies high — to test what altitude does to a flying creature'},
+  ];
+  let paxSel=null, paxMatched=0;
+  const colA=paxWrap.querySelector('#paxanimals'), colB=paxWrap.querySelector('#paxreasons'), pfb=paxWrap.querySelector('#paxfb');
+  function connect(aEl,bEl){
+    const svg=paxWrap.querySelector('#paxsvg'), row=paxWrap.querySelector('#paxrow');
+    const r1=aEl.getBoundingClientRect(), r2=bEl.getBoundingClientRect(), rr=row.getBoundingClientRect();
+    const ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1',r1.right-rr.left); ln.setAttribute('y1',r1.top+r1.height/2-rr.top);
+    ln.setAttribute('x2',r2.left-rr.left); ln.setAttribute('y2',r2.top+r2.height/2-rr.top);
+    ln.setAttribute('stroke','#2e7d32'); ln.setAttribute('stroke-width','3'); ln.setAttribute('stroke-linecap','round');
+    svg.appendChild(ln);
+  }
+  ANIMALS.forEach(a=>{
+    const p=el(`<div class="pair veh" data-id="${a.id}" data-kind="veh">${a.t}</div>`);
+    p.onclick=()=>{ if(p.classList.contains('matched')) return;
+      colA.querySelectorAll('.pair').forEach(x=>x.classList.remove('sel'));
+      p.classList.add('sel'); paxSel=a.id; };
+    colA.appendChild(p);
+  });
+  JOBS.forEach(j=>{
+    const p=el(`<div class="pair" data-id="${j.id}" data-kind="mch">${j.t}</div>`);
+    p.onclick=()=>{ if(p.classList.contains('matched')) return;
+      if(!paxSel){ pfb.className='feedback show info'; pfb.textContent='Pick an ANIMAL first (left side), then its job.'; return; }
+      const vp=colA.querySelector(`.pair[data-id="${paxSel}"]`);
+      if(j.id===paxSel){
+        p.classList.add('matched'); vp.classList.add('matched'); vp.classList.remove('sel');
+        connect(vp,p);
+        paxSel=null; paxMatched++;
+        if(paxMatched===3){
+          pfb.className='feedback show good';
+          pfb.innerHTML=`\u2705 Exactly the crew the Montgolfiers chose. In front of the king and queen, the three flew to
+          about 1,500 feet and two miles — and all returned safely. The sheep even got a name: <b>Montauciel</b>,
+          "climb-to-the-sky". Each animal was a piece of the experiment: the sheep stood in for a human, the duck
+          tested high altitude, and the rooster was the control. Two months later, two humans flew over Paris.`;
+          celebrate();
+        } else { pfb.className='feedback show good'; pfb.textContent=`${paxMatched} of 3 matched — keep going.`; }
+      } else {
+        p.classList.add('wrongpick'); setTimeout(()=>p.classList.remove('wrongpick'),450);
+        pfb.className='feedback show bad';
+        pfb.textContent='Does that job fit that animal? Think about what each one can tell you about a HUMAN up there.';
+      }
+    };
+    colB.appendChild(p);
+  });
+
+  c.appendChild(choiceBlock({
+    q:`Now design a crew of your own, using the same logic: one bird that flies high, one bird that stays on the ground, and one mammal about the size of a human. Which trio works?`,
+    choices:[
+      {t:'An eagle, a penguin and a dog', ok:true, fb:'\u2705 Exactly — a high flyer (eagle), a grounded bird (penguin) and a human-sized mammal (dog). Same experiment, brand-new cast.'},
+      {t:'A bear, an owl and a goose', ok:false, fb:'The owl fits the high-flying role\u2026 but a goose is a strong high flyer itself, and a bear is not the calm, human-sized stand-in you want in a wicker basket. Check the ground-bird and mammal roles.'},
+      {t:'Three cats', ok:false, fb:'Three of the same animal tests the same thing three times — the second and third cat would teach you nothing new.'},
+      {t:'A cow, an ostrich and a chicken', ok:false, fb:'An ostrich and a chicken both stay on the ground — nobody tests high altitude. And a cow is several times heavier than the sheep was: the balloon would barely rise.'},
+    ]}));
+
+  c.appendChild(choiceBlock({
+    q:`Which of the following statements is NOT true?`,
+    choices:[
+      {t:'a. Hydrogen gas is highly flammable', ok:false, fb:'True — and the book\u2019s sidebar warns about it. Hydrogen really is extremely flammable.'},
+      {t:'b. The Montgolfier brothers were the first to use hydrogen to fuel a balloon', ok:true, fb:'\u2705 Correct — this is the NOT-true statement. The brothers used <b>hot air</b>; J. A. C. Charles was the first to use hydrogen. (Chapter 4 is all about what that choice cost.)'},
+      {t:'c. The first public flight of a Montgolfier balloon was a success', ok:false, fb:'True — June 4, 1783, in front of the whole town, about 10 minutes, over a mile. A triumph.'},
+      {t:'d. The most important element of "Montgolfier gas" was heat', ok:false, fb:'True — that\u2019s the 1785 discovery this whole chapter is built on.'},
+    ]}));
+
+  c.appendChild(openBlock(
+    `Explain why observation and experimentation were important to the Montgolfier brothers' success.`,
+    `Observation came first — Joseph noticed sparks and smoke floating upward from a fire, and that observation suggested the idea. Experimentation then tested the idea cheaply and safely: the small wooden cube, then bigger and bigger balloons, long before anyone risked a giant machine or a human life. Watch first, test small, scale up only what works.`));
+
+  c.appendChild(openBlock(
+    `Why is propane gas a more practical way of heating a balloon than wood fires?`,
+    `Propane gives instant, clean, controllable heat exactly when the pilot wants it — no heavy, smoky fuel to carry; no smoke damaging the envelope or blinding the pilot; and the fire never weakens as fuel burns down. That is why modern hot-air balloons still use propane burners.`,
+    {log:`<b>1783 — humans fly without wings.</b> Not by being stronger than gravity, but by tricking it with heat: hot air inside the envelope weighs less than the cold air it pushes aside. And the inventors didn\u2019t even understand their own invention until two years later!`}));
+
+  return w;
+};
+
+/* ---------- CH 3: PILOT SCHOOL ---------- */
+BUILDERS.pilotschool = () => {
+  const w = el(`<div class="chapter" id="ch-pilotschool" data-pal="pilot"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 3</span></div>
+    <h2>Pilot School</h2>
+    <div class="years">Paris, 21 November 1783</div>
+    <p class="prose">Two months after the animals, the physics teacher <b>Pilâtre de Rozier</b> and his friend the
+    <b>Marquis d'Arlandes</b> climbed into a Montgolfier balloon above Paris and became the first humans to fly freely:
+    about 9 km over rooftops and the Seine, for roughly 25 minutes. They had to keep feeding the fire from the basket.
+    Benjamin Franklin was in the crowd, watching.</p>
+    <p class="prose">Now it's your flight. Your balloon waits on the ground below. Your controls are exactly what a
+    balloon pilot has — and it will feel frustratingly familiar:</p>
+    <div class="card center">
+      <b>🎈 MISSION:</b> take off, ride the wind, and land the basket on the red target pad.<br>
+      <span class="hint">The wind blows in different directions at different heights — watch the drifting leaves.</span>
+      <div class="simctl">
+        <button id="burner">🔥 BURNER (hold to rise)</button>
+        <button id="vent">💨 VENT HEAT (sink)</button>
+        <button id="reset">↺ RESET</button>
+      </div>
+      <div style="text-align:center;font-size:13px;" id="simread"></div>
+      <div class="balloon-sim-wrap"><canvas id="balloonCanvas"></canvas></div>
+      <div class="simmsg" id="simmsg">Hold BURNER to lift off from the ground.</div>
+    </div>
+    <div id="pilotq"></div>
+    <div class="logline"></div>`;
+  const pq=w.querySelector('#pilotq');
+  pq.appendChild(choiceBlock({
+    q:`You held BURNER and VENT the whole flight. Looking back at it — what could you <b>not</b> control?`,
+    choices:[
+      {t:'Which direction you traveled — at every height, the wind alone decides that', ok:true, fb:'Exactly. You could choose UP and DOWN and nothing else. Direction belonged to the wind — and for the next 120 years, the whole race of flight was about stealing it back.'},
+      {t:'How high the balloon climbed', ok:false, fb:'You controlled that the whole time — BURNER up, VENT down.'},
+      {t:'When you took off', ok:false, fb:'That was entirely yours — the burner lit when you said so.'},
+    ]}));
+  return w;
+};
+
+let simInit=false;
+function initSim(){
+  if(simInit) return; simInit=true;
+  const cv=document.getElementById('balloonCanvas'); const ctx=cv.getContext('2d');
+  function fit(){ cv.width=cv.clientWidth*2; cv.height=cv.clientHeight*2; }
+  fit(); window.addEventListener('resize',fit);
+  const LW=900;
+  const S={h:0, x:80, T:20, burner:false, vent:false, landed:false, won:false, t:0, launched:false};
+  window.__S=S;
+  const TARGET={x:740, w:80};
+  const TREES=[{x:180,s:1.0},{x:330,s:1.25},{x:520,s:.85},{x:640,s:1.1},{x:850,s:.95}];
+  const leaves=[];
+  window.__leaves=leaves;
+  function wind(h){
+    const f=h/420;
+    if(f<0.33) return 14;
+    if(f<0.66) return -22;
+    return 34;
+  }
+  function spawnLeaves(){
+    const gy0=cv.height*0.62, ka0=(gy0-40)/420;
+    for(let i=0;i<3;i++) leaves.push({x:Math.random()*LW, y:(gy0-420*ka0+8)+Math.random()*(420*ka0-16)});
+  }
+  function draw(){
+    const W=cv.width, H=cv.height;
+    const kx=W/LW, ky=H/340;
+    const gy=H*0.62, ka=(gy-40)/420;
+    ctx.clearRect(0,0,W,H);
+    // wind bands (very light tinting)
+    ctx.fillStyle='rgba(255,255,255,.10)';
+    ctx.fillRect(0,0,W,gy*0.33);
+    ctx.fillStyle='rgba(120,160,200,.08)';
+    ctx.fillRect(0,gy*0.33,W,gy*0.33);
+    ctx.fillStyle='rgba(255,255,255,.10)';
+    ctx.fillRect(0,gy*0.66,W,gy- gy*0.66);
+    // leaves = wind visualization
+    leaves.forEach(L=>{
+      const band=(gy-L.y)/ka; // true altitude in meters — same mapping as the balloon
+      const w=wind(band);
+      ctx.font=`${10*ky}px serif`; ctx.textAlign='center';
+      ctx.fillStyle='rgba(90,120,60,.75)';
+      ctx.fillText('🍃', L.x*kx, L.y);
+      L.x += w*0.03;
+    });
+    // wind labels
+    ctx.textAlign='center';
+    ctx.fillStyle='rgba(30,95,142,.35)';
+    ctx.font=`${13*ky}px serif`;
+    [['low wind → 14',50],['mid wind ← 22',110],['high wind → 34',170]].forEach(([txt,yb])=>{
+      ctx.fillText(txt, W-110*kx, yb*ky+6*ky);
+    });
+    // trees on the ground
+    TREES.forEach(tr=>{
+      const tx=tr.x*kx, ty=gy, s=tr.s*ky;
+      ctx.fillStyle='#6b4f2a';
+      ctx.fillRect(tx-3*s, ty-24*s, 6*s, 24*s);
+      ctx.fillStyle='#3e6b34';
+      ctx.beginPath(); ctx.arc(tx, ty-32*s, 16*s, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx-10*s, ty-24*s, 11*s, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx+10*s, ty-24*s, 11*s, 0, 7); ctx.fill();
+    });
+    // target pad — resting ON the ground
+    ctx.fillStyle='#b34700';
+    ctx.fillRect((TARGET.x-TARGET.w/2)*kx, gy-8*ky, TARGET.w*kx, 8*ky);
+    ctx.fillStyle='#fff';
+    ctx.font=`bold ${11*ky}px serif`;
+    ctx.fillText('LAND HERE', TARGET.x*kx, gy+18*ky);
+    // balloon (basket rests on ground when landed)
+    const bx=S.x*kx, by=gy - S.h*ka - 40*ky; // basket rests ON the ground, not through it
+    ctx.beginPath(); ctx.fillStyle='#b34700';
+    ctx.arc(bx,by,26*ky,0,7); ctx.fill();
+    ctx.fillStyle='#f7f2e6'; ctx.font=`bold ${12*ky}px serif`;
+    ctx.fillText('M', bx, by+4*ky);
+    ctx.fillStyle='#6b4f2a'; ctx.fillRect(bx-9*kx, by+26*ky, 18*kx, 13*ky);
+    if(S.burner&&!S.landed){ ctx.font=`${15*ky}px serif`; ctx.fillText('🔥', bx, by+50*ky); }
+    document.getElementById('simread').textContent=` height ${Math.round(S.h)} m · drift ${wind(S.h)>0?'→':'←'} ${Math.abs(wind(S.h))}`;
+  }
+  function msg(t){ document.getElementById('simmsg').textContent=t; }
+  let last=performance.now();
+  function step(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now; S.t+=dt;
+    // cull off-screen leaves, spawn fresh
+    for(let i=leaves.length-1;i>=0;i--) if(leaves[i].x<LW+20 && leaves[i].x>-20) {} else leaves.splice(i,1);
+    if(leaves.length<40) spawnLeaves();
+    if(!S.landed){
+      if(S.burner){ S.T=Math.min(120, S.T+28*dt); S.launched=true; }
+      else S.T=Math.max(-5, S.T-9*dt);
+      if(S.vent) S.T=Math.max(-5, S.T-34*dt);
+      if(S.h<=0 && !S.burner) S.T=20; // on the ground the envelope air stays at ambient
+      const lift=(S.T-20)*0.9;
+      S.h=Math.max(0, S.h + lift*dt*3.2);
+      if(S.h>420){ S.h=420; msg('Ceiling of the envelope — can\u2019t go higher!'); }
+      if(S.h>0) S.x += wind(S.h)*dt*2.2; // anchored: no drift while on the ground
+      S.x=Math.min(860, Math.max(50, S.x));
+      // landing only counts after a real takeoff
+      if(S.launched && S.h<=0 && !S.burner){
+        S.landed=true;
+        if(Math.abs(S.x-TARGET.x)<TARGET.w){ S.won=true; celebrate();
+          msg('TOUCHDOWN ON TARGET! Perfect landing.');
+        } else {
+          msg(`Landed ${Math.round(Math.abs(S.x-TARGET.x))} m ${S.x<TARGET.x?'short of':'past'} the pad. Reset and use the wind layers — climb to catch the strong right wind, dive to come back left.`);
+        }
+        showLog('A balloon can only go <b>up or down</b>. Direction belongs to the wind. For 120 years, the race to steer the sky — the race of the <b>dirigibles</b> — was the whole story of flight.', 'pilotschool');
+      }
+    }
+    draw(); requestAnimationFrame(step);
+  }
+  const b=document.getElementById('burner'), v=document.getElementById('vent'), r=document.getElementById('reset');
+  b.addEventListener('pointerdown',e=>{e.preventDefault(); S.burner=true; b.classList.add('on');});
+  window.addEventListener('pointerup',()=>{S.burner=false; b.classList.remove('on'); S.vent=false; v.classList.remove('on');});
+  v.addEventListener('pointerdown',e=>{e.preventDefault(); S.vent=true; v.classList.add('on');});
+  r.onclick=()=>{Object.assign(S,{h:0,x:80,T:20,landed:false,won:false,t:0,launched:false});
+    msg('Reset. Hold BURNER to lift off — then ride the wind layers.');};
+  requestAnimationFrame(step);
+}
+
+/* ---------- CH 4: THE GAS RACE ---------- */
+BUILDERS.gasrace = () => {
+  const w = el(`<div class="chapter" id="ch-gasrace" data-pal="gas"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 4</span></div>
+    <h2>The Gas Race</h2>
+    <div class="years">1852 – 1937: steering the sky, and betting on hydrogen</div>
+    <p class="prose">Your flight showed the problem: balloons drift. The fix looked obvious —
+    put an <b>engine and a rudder</b> on the balloon. A steerable balloon is a <b>dirigible</b>
+    (from the French <i>diriger</i> — to steer). By 1884 the electric airship <i>La France</i> flew a full circle and
+    returned to its start. In 1900 Count Zeppelin flew his first giant rigid airship.</p>
+    <div class="card">
+      <h3>🛳 The flying hotel</h3>
+      For a few decades, airships didn't just work — they <b>luxuriated</b>. The Graf Zeppelin had passenger cabins,
+      a dining room, and a piano. It crossed the Atlantic <b>144 times</b> and flew more than a <b>million miles</b>.
+      Before World War I, Zeppelin's passenger airline carried 35,000 people <i>without a single passenger fatality</i>.
+      While ocean liners took a week to cross the Atlantic, the Graf Zeppelin did it in two days — floating, silent,
+      with waiters in white jackets. The future of travel looked soft, slow, and enormous.
+    </div>
+    <p class="prose">But every dirigible needs a lifting gas that is lighter than air, and physics offers exactly
+    two serious candidates. You are the chief engineer of 1936. Choose:</p>
+    <div class="gasrow" id="gasrow">
+      <div class="gascard" data-gas="H2"><div class="formula">H₂ · Hydrogen</div>
+        <b>The strongest lifter there is.</b> The lightest gas in the universe — you can make it from water.
+        Cheap and plentiful.<br><br><span style="color:var(--bad)">One issue: it burns… violently.</span></div>
+      <div class="gascard" data-gas="He"><div class="formula">He · Helium</div>
+        <b>Almost as strong</b> (≈92% of hydrogen's lift).<br><br><span style="color:var(--good)">Cannot burn. Ever.</span><br><br>
+        One issue: it's extremely rare, and most of it belongs to the USA — who charge a fortune and ask questions.</div>
+    </div>
+    <div id="gasout"></div>
+    <div class="logline"></div>`;
+  const out=w.querySelector('#gasout');
+  w.querySelectorAll('.gascard').forEach(card=>{
+    card.onclick=()=>{
+      if(card.dataset.used) return; card.dataset.used='1';
+      w.querySelectorAll('.gascard').forEach(x=>{ if(!x.dataset.used) x.style.pointerEvents='none'; });
+      card.classList.add('selected');
+      const h2 = card.dataset.gas==='H2';
+      out.appendChild(el(`<div class="feedback show ${h2?'info':'good'}" style="max-width:820px;margin-left:auto;margin-right:auto;">${
+        h2
+        ? `<b>You chose maximum lift.</b> So did every serious airship program in Europe — and Germany had no choice:
+        the USA controlled the world's helium and, by the 1930s, refused to sell it to Nazi Germany. So the biggest airship
+        ever built — the <b>Hindenburg</b>, a floating hotel longer than three Boeing 737s — was filled with hydrogen.<br><br>
+        <b>6 May 1937, Lakehurst, New Jersey.</b> Storm weather. The ship drops its landing ropes; static electricity sparks
+        across the rain-wet skin. In 32 seconds the Hindenburg becomes a column of fire. 35 of the 97 people on board die.
+        Radio announcer Herbert Morrison narrates it live: <i>"Oh, the humanity!"</i>`
+        : `<b>You chose the safe gas.</b> Smart — exactly what the USA did. American airships (like the USS Los Angeles,
+        filled with helium) flew for decades without a single fire.<br><br>
+        But in the 1930s Germany couldn't buy helium — the USA wouldn't sell to Nazi Germany. So the Hindenburg flew with
+        hydrogen… and in 32 seconds of fire at Lakehurst, the whole airship age ended — on live radio and newsreel film.`
+      }</div>`));
+      const vid = el(`<div class="videowrap"><video controls preload="metadata" playsinline src="Hindenburg disaster - 240p.mp4"></video>
+        <div class="imgcap">The Hindenburg disaster, 6 May 1937 — newsreel footage with Herbert Morrison's live radio narration. (62 of the 97 people on board survived.)
+        Can't play the file? <a href="https://www.youtube.com/watch?v=F54rqDh2mWA" target="_blank" rel="noopener">Watch it on YouTube</a> — the teacher can screen-share it.</div></div>`);
+      out.appendChild(vid);
+      out.appendChild(el(`<div class="card" style="margin-top:12px"><b>🎈 The epilogue.</b> The best technology doesn't
+      always win. One fire — broadcast live into people's homes — ended an entire industry. Dirigibles never recovered;
+      airplanes (next chapter) were faster and didn't depend on a gas that could vanish in a fireball. But lighter-than-air
+      flight never died: today's <b>blimps</b> fly on helium, weather balloons do quiet science, and engineers keep proposing
+      giant cargo airships: the idea refuses to land.</div>`));
+      showLog(`Balloons solved lift; dirigibles solved steering. But the sky demanded a deal: <b>more lift, or fire</b>.
+      The Hindenburg chose lift — and one spark ended the age of the flying hotels. The remaining problem, speed, needed a completely different idea.`);
+      celebrate();
+    };
+  });
+  return w;
+};
+
+/* ---------- CH 5: HEAVIER THAN AIR ---------- */
+BUILDERS.heavier = () => {
+  const w = el(`<div class="chapter" id="ch-heavier" data-pal="heavier"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 5</span></div>
+    <h2>Heavier Than Air</h2>
+    <div class="years">Kitty Hawk, 17 December 1903 — and the age of jets</div>
+    <p class="prose">While Europe floated, two American bicycle mechanics from Dayton, Ohio — <b>Wilbur and Orville
+    Wright</b> — attacked flight from the other side. Forget floating. Their machine would be <b>heavier than air</b>
+    and fly anyway. Everyone knew that was nearly impossible: engines were too heavy, wings too weak, crashes too common.</p>
+    <div id="wrb"></div>
+    <div class="card">
+      <h3>🌬 Two explanations for one wing — and a warning label</h3>
+      <b>Explanation 1 (the push).</b> A wing is a carefully shaped scoop: moving forward, it shoves a huge amount of air
+      <i>downward</i> — and the air shoves back, <i>upward</i>. You can feel it: put your flattened hand out a car window,
+      tilt it slightly, and the wind lifts your hand. Air going down = wing going up.<br><br>
+      <b>Explanation 2 (Bernoulli, the famous one).</b> A wing is curved on top and flatter on the bottom. Air traveling
+      over the curved top has to go a little <i>farther</i>, so it speeds up — and fast-moving air presses <i>less</i>
+      (that's Bernoulli's principle). Lower pressure on top + higher pressure below = an upward push. Squeeze the air
+      going over the top, and the wing gets pressed up into the partial vacuum.<br><br>
+      <b>⚠ The honest caveat:</b> textbooks have fought for a century about which explanation is "the real one."
+      The truth: <b>both effects are real, and they're two views of the same thing</b> — the wing ends up pushing air
+      down and being pushed up. Bernoulli's principle is ONE of the reasons planes fly, not the whole story. Anyone who
+      tells you "it's all Bernoulli" is overselling you. Physics rarely has a single spokesperson.
+    </div>
+    <div class="card center">
+      <h3>🌬 Watch the air do the Bernoulli thing</h3>
+      <div class="hint" style="margin-bottom:6px;">Follow the drifting dots. The air riding OVER the curved top has to
+      cover more ground, so it speeds up — and faster air presses less.</div>
+      <canvas id="bernCanvas" style="width:100%;max-width:760px;height:260px;display:block;margin:0 auto;background:linear-gradient(180deg,#eaf3fb,#dcebf7);border:2px solid var(--sky);border-radius:10px;"></canvas>
+      <div class="imgcap">Over the top: FAST air → LOWER pressure. Underneath: SLOW air → HIGHER pressure. The push from below wins — the wing rises.</div>
+    </div>
+    <div class="card">
+      <h3>✈ The fastest plane ever paid to fly — and it lost</h3>
+      Sixty years after the Wrights, the <b>Concorde</b> (1969) took the wing idea to its limit: a passenger jet that
+      cruised at <b>Mach 2 — twice the speed of sound</b> — high enough that the sky turned dark purple at noon.
+      London to New York in about <b>3.5 hours</b>. You could leave after breakfast and arrive before breakfast —
+      traveling west, you land earlier than you took off, local time.<br><br>
+      So why is there no Concorde now? It was brutally expensive (a ticket cost a fortune), drank fuel like a rocket,
+      deafened everyone under its flight path (only ocean routes were allowed), and after one terrible crash in 2000,
+      the math stopped working. Retired 2003. <b>The physics worked beautifully; the economics didn't.</b>
+    </div>
+    <div id="concq"></div>
+    <div class="logline"></div>`;
+  const c=w.querySelector('#wrb');
+  c.appendChild(choiceBlock({
+    q:`<b>The famous first flight</b> lasted 12 seconds and covered 36.5 meters — shorter than the wingspan of a modern
+    jumbo jet. So why is it the most famous flight in history?`,
+    choices:[
+      {t:'It was the first machine to take off, fly, and land under its own power — controllably', ok:true, fb:'Exactly. Balloons already floated, but a plane does something far harder: it <b>controls</b> the air. The Wrights\u2019 real invention wasn\u2019t the engine or the wings — it was <b>control</b>: steering around all three axes (remember Eilmer\u2019s missing tail!). Everyone else built engines; the Wrights built a system that could actually be flown.'},
+      {t:'It was the first time anything human-made left the ground', ok:false, fb:'Balloons had flown 120 years earlier — and a hot-dog cannon can also leave the ground. The trick is controlled flight.'},
+      {t:'It carried its pilot farther than any flight before it', ok:false, fb:'36.5 meters is shorter than the Wrights\u2019 own workshop. Distance wasn\u2019t the achievement — control was.'},
+    ]}));
+  const cq=w.querySelector('#concq');
+  cq.appendChild(choiceBlock({
+    q:`<b>The Concorde question.</b> The fastest airliner in history retired because almost nobody could afford it.
+    What does that tell you about technology?`,
+    choices:[
+      {t:'The best-engineered machine always wins in the end', ok:false, fb:'Concorde was beautifully engineered and it STILL lost. Engineering is only half the game.'},
+      {t:'A technology must win twice: it has to work, AND people must be able to pay for it', ok:true, fb:'✅ Exactly — the same lesson as the Hindenburg, in a mirror. Dirigibles lost to <i>one fire + fear</i>; Concorde lost to <i>fuel bills + noise rules</i>. Neither was beaten by physics. Technology survives on engineering AND economics AND politics.'},
+      {t:'The 2000 crash proved that Mach 2 flight was physically impossible', ok:false, fb:'Concorde flew Mach 2 safely for 31 years before that crash — and the crash was a runway accident, not a physics failure. Physics was fine; economics wasn\u2019t.'},
+    ],
+    log:`<b>1903 — flight without floating.</b> A wing pushes air down and gets pushed up (Bernoulli helps, but he's not the whole story).
+    The Wrights gave us control; the jet age gave us speed — and Concorde proved there's a limit to how much speed people will pay for.
+    186 years after the first balloon, the only direction left was the one with no air at all.`}));
+  return w;
+};
+
+/* ---------- CH 6: TO SPACE ---------- */
+BUILDERS.space = () => {
+  const w = el(`<div class="chapter" id="ch-space" data-pal="space"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 6</span></div>
+    <h2>To Space and Back</h2>
+    <div class="years">1961 – today — and the fuel problem</div>
+    <p class="prose">Balloons still hold the crown for the highest a human has gone <b>without an engine</b>:
+    in 1931–32, the physicist <b>Auguste Piccard</b> rode a pressurized balloon gondola into the stratosphere, ~23 km up —
+    he was so famous that the cartoonist Hergé based Professor Calculus (of Tintin) on him.
+    But you can't float to space: past ~30–40 km there is hardly any air left to push against, and buoyancy dies.</p>
+    <div class="card"><b>🚀 The rocket deal:</b> throw a huge amount of gas downward at enormous speed,
+    and the gas throws you upward. It's the same "push me, I push you" the Montgolfier cube used against hot air —
+    but a rocket carries its own gas and needs nothing from the sky. Balloons ride the air. Planes push the air.
+    Rockets <b>ignore</b> the air. Which is why only a rocket can fly where there is none.</div>
+    <div class="card center">
+      <h3>⛽ Fuel for speed</h3>
+      <div style="font-size:14.5px;line-height:1.5;text-align:left;max-width:640px;margin:0 auto;">
+      Your rocket has <b>10 fuel tanks</b> in total — the rest of the rocket ( capsule, engines, walls ) can't fly without them.
+      Guess how many tanks each mission needs. Pick a mission, set the tanks, press LAUNCH.</div>
+      <div class="simctl" id="missions"></div>
+      <div style="font-size:16px;margin:6px 0;">Tanks: <button id="tminus" style="font-family:inherit;">−</button>
+        <b id="tcount" style="display:inline-block;min-width:24px;">5</b>
+        <button id="tplus" style="font-family:inherit;">+</button> / 10</div>
+      <div class="simctl"><button id="launch" style="background:var(--accent);color:#fff;border-color:var(--accent);">🚀 LAUNCH</button>
+        <button id="rreset">↺ RESET</button></div>
+      <div class="balloon-sim-wrap" style="background:linear-gradient(180deg,#0d0b2a 0%, #2a1f5e 62%, #4a3670 62.2%, #241a3d 100%);">
+        <canvas id="rocketCanvas" style="width:100%;height:320px;display:block;"></canvas>
+      </div>
+      <div class="simmsg" id="rocketmsg">Pick a mission to begin.</div>
+    </div>
+    <div id="rocketfacts"></div>
+    <div class="card center">
+      <h3>🦅 The last word goes to the birds</h3>
+      <div style="font-size:14.5px;line-height:1.5;text-align:left;max-width:640px;margin:0 auto 8px;">
+      After all our machines, nature is still ahead in some ways — and scientists are still taking notes.
+      This is a real lab that films birds in 3D to steal their flight secrets:</div>
+      <div class="videowrap"><iframe src="https://www.youtube.com/embed/Zz-UwbLMoCY"
+        title="The Oxford Flight Group" allowfullscreen></iframe>
+        <div class="imgcap">The Oxford Flight Group — motion-capture cameras, perching research, and what birds can teach drones.
+        If the video doesn't load, the teacher will play it by screen share.</div></div>
+      <div id="birdq"></div>
+    </div>
+    <div class="logline"></div>`;
+  const MISSIONS=[
+    {id:'m1', name:'Mach 1 — break the sound barrier (~1,225 km/h)', need:3, spdf:1.0,
+     win:'MACH 1! The sound barrier cracks. You needed just <b>3 of 10 tanks</b> — breaking sound is hard, but it\u2019s mostly about raw engine power.'},
+    {id:'m5', name:'Mach 5 — five times the speed of sound', need:6, spdf:5.0,
+     win:'MACH 5! Hypersonic. Notice what happened: going from Mach 1 to Mach 5 — <b>five times the speed</b> — took <b>twice the fuel</b>. Every extra bit of speed costs more than the last. Speed is the most expensive thing a machine can buy.'},
+    {id:'orb', name:'ORBIT — circle Earth (~28,000 km/h)', need:9, spdf:25.0,
+     win:'ORBIT ACHIEVED! To circle Earth, a rocket must be about <b>90% fuel</b>. That brutal ratio is why rockets look like flying fuel tanks with a tiny capsule on top. And it\u2019s why real rockets STAGE: they drop empty tanks mid-flight so they stop carrying dead weight.'},
+  ];
+  let cur=null, tanks=5;
+  const mrow=w.querySelector('#missions');
+  MISSIONS.forEach(m=>{
+    const b=el(`<button type="button">${m.name}</button>`);
+    b.onclick=()=>{ cur=m; mrow.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+      msg('Mission set: '+m.name+'. Adjust tanks, then LAUNCH.'); };
+    mrow.appendChild(b);
+  });
+  const tc=w.querySelector('#tcount');
+  w.querySelector('#tminus').onclick=()=>{tanks=Math.max(0,tanks-1); tc.textContent=tanks;};
+  w.querySelector('#tplus').onclick=()=>{tanks=Math.min(10,tanks+1); tc.textContent=tanks;};
+  function msg(t){ w.querySelector('#rocketmsg').textContent=t; }
+  w.querySelector('#rreset').onclick=()=>{ resetRocket(); msg('Pick a mission to begin.'); };
+  const cv=w.querySelector('#rocketCanvas'), ctx=cv.getContext('2d');
+  function fit(){ cv.width=cv.clientWidth*2; cv.height=cv.clientHeight*2; }
+  fit(); window.addEventListener('resize',()=>{ fit(); drawR(); });
+  const R={flying:false, y:0, v:0, fuel:0, fuelMax:0, need:1, t:0, result:null};
+  window.resetRocket=function(){ Object.assign(R,{flying:false,y:0,v:0,fuel:0,fuelMax:0,t:0,result:null}); drawR(); };
+  function drawR(){
+    const W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);
+    // stars
+    ctx.fillStyle='rgba(255,255,255,.6)';
+    for(let i=0;i<40;i++){ const sx=(i*97)%W, sy=(i*61)%(H*0.6); ctx.fillRect(sx,sy,2.5,2.5); }
+    const gy=H*0.62, kx=W/900, ky=H/320;
+    // ground
+    ctx.fillStyle='#3a2d55'; ctx.fillRect(0,gy,W,H-gy);
+    // rocket
+    const rx=W*0.5, ry=gy - R.y*ky*0.55;
+    ctx.fillStyle='#d9d9e8';
+    ctx.fillRect(rx-14*kx, ry-46*ky, 28*kx, 46*ky);
+    ctx.beginPath(); ctx.moveTo(rx-14*kx,ry-46*ky); ctx.lineTo(rx,ry-66*ky); ctx.lineTo(rx+14*kx,ry-46*ky); ctx.fill();
+    ctx.fillStyle='#b34700';
+    ctx.beginPath(); ctx.moveTo(rx-14*kx,ry); ctx.lineTo(rx-22*kx,ry+14*ky); ctx.lineTo(rx-14*kx,ry+8*ky); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(rx+14*kx,ry); ctx.lineTo(rx+22*kx,ry+14*ky); ctx.lineTo(rx+14*kx,ry+8*ky); ctx.fill();
+    // flame when flying
+    if(R.flying && R.fuel>0){ ctx.font=`${20*ky}px serif`; ctx.textAlign='center'; ctx.fillText('🔥', rx, ry+30*ky); }
+    // tanks indicator
+    for(let i=0;i<10;i++){
+      ctx.fillStyle = i<R.fuel ? '#e8bc3c' : 'rgba(255,255,255,.15)';
+      ctx.fillRect(W*0.06 + i*22*kx, 20*ky, 16*kx, 10*ky);
+    }
+    // speed readout
+    const spd = R.flying ? Math.min(1, (R.t/(R.fuelMax||1))) : 0;
+    ctx.fillStyle='#fff'; ctx.font=`bold ${14*ky}px serif`; ctx.textAlign='left';
+    ctx.fillText('speed: '+(R.vTarget ? Math.round(R.vTarget*spd) : 0)+' km/h', W*0.06, 56*ky);
+  }
+  let raf=null, last=0;
+  function fly(){
+    if(!cur){ msg('Pick a mission first!'); return; }
+    cancelAnimationFrame(raf);
+    Object.assign(R,{flying:true,y:0,t:0,fuel:tanks,fuelMax:Math.max(1,tanks),result:null});
+    R.vTarget = cur.spdf*1225;
+    const enough = tanks>=cur.need;
+    let lastT=performance.now();
+    function anim(now){
+      const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+      R.t+=dt;
+      if(R.t<R.fuelMax){ R.y=Math.min(240, R.y+30*dt); R.fuel=R.fuelMax-R.t; }
+      else {
+        // out of fuel
+        if(enough){
+          drawR();
+          msg('MISSION SUCCESS!');
+          showFacts(cur.win);
+          showLog('Rockets ignore the air entirely — they throw gas down and ride the push-back. But speed is brutally expensive: Mach 1 cost 3 tanks, Mach 5 cost 6, and orbit cost 9 of 10. <b>Rockets are mostly fuel.</b>', 'space');
+          celebrate(); R.flying=false; return;
+        } else {
+          R.y=Math.max(0, R.y-60*dt); drawR();
+          if(R.y<=0){
+            R.flying=false;
+            crashFx();
+            const frac=Math.round(100*tanks/cur.need);
+            msg('Out of fuel at ~'+frac+'% of the target speed — the rocket fell back. Add tanks and try again!');
+            showFacts(`Not enough fuel. This mission needs <b>${cur.need} of 10 tanks</b> — you gave ${tanks}. ` +
+              (cur.id==='orb' ? 'Orbit is the hardest thing in this lesson: you must be going so fast that you keep FALLING PAST the Earth. That takes ~90% fuel.' :
+               'Remember the pattern: every extra chunk of speed costs MORE fuel than the one before.'));
+            return;
+          }
+          requestAnimationFrame(anim); return;
+        }
+      }
+      drawR(); requestAnimationFrame(anim);
+    }
+    msg('Liftoff! 🚀');
+    raf=requestAnimationFrame(anim);
+  }
+  function boomSound(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext; const ac=new AC();
+      const dur=0.55, buf=ac.createBuffer(1, Math.floor(ac.sampleRate*dur), ac.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2); }
+      const src=ac.createBufferSource(); src.buffer=buf;
+      const g=ac.createGain(); g.gain.setValueAtTime(0.5, ac.currentTime);
+      const f=ac.createBiquadFilter(); f.type='lowpass';
+      f.frequency.setValueAtTime(900, ac.currentTime);
+      f.frequency.exponentialRampToValueAtTime(80, ac.currentTime+dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+    }catch(e){}
+  }
+  function crashFx(){
+    const W=cv.width, H=cv.height;
+    const gy=H*0.62, kx=W/900, ky=H/320, rx=W*0.5;
+    const grd=ctx.createRadialGradient(rx,gy-10*ky,4, rx,gy-10*ky,46*ky);
+    grd.addColorStop(0,'rgba(255,220,90,.95)'); grd.addColorStop(0.5,'rgba(255,120,20,.9)'); grd.addColorStop(1,'rgba(180,40,10,0)');
+    ctx.fillStyle=grd;
+    ctx.beginPath(); ctx.arc(rx,gy-10*ky,46*ky,0,7); ctx.fill();
+    ctx.font=`${56*ky}px serif`; ctx.textAlign='center';
+    ctx.fillText('💥', rx, gy+10*ky);
+    boomSound();
+  }
+  function showFacts(html){
+    const box=w.querySelector('#rocketfacts');
+    box.innerHTML='';
+    box.appendChild(el(`<div class="feedback show good" style="max-width:820px;margin-left:auto;margin-right:auto;">${html}</div>`));
+  }
+  w.querySelector('#launch').onclick=fly;
+  window.__rocketRedraw=function(){ fit(); drawR(); };
+  const bq=w.querySelector('#birdq');
+  bq.appendChild(choiceBlock({
+    q:`Lydia's PhD title sounds like a children's book — but the question is genuinely unsolved. What is she studying?`,
+    choices:[
+      {t:'How birds land on branches — the "perching problem"', ok:true, fb:'✅ "How do birds perch?" Perching looks trivial and turns out to be a genuinely hard problem in control — small birds aiming at a feeder, big birds catching prey mid-air. Accuracy matters.'},
+      {t:'How birds sing in chorus without missing a beat', ok:false, fb:'Lovely question — but this lab studies flight, not song.'},
+      {t:'How birds build nests that survive storms', ok:false, fb:'Nest engineering is a different field — this lab watches the birds themselves fly.'},
+    ]}));
+  bq.appendChild(choiceBlock({
+    q:`How does the Oxford lab film the birds in 3D?`,
+    choices:[
+      {t:'Motion-capture cameras — the same technology Hollywood used to turn Andy Serkis into Gollum', ok:true, fb:'✅ Exactly. Retro-reflective markers on the birds (harmless and lightweight) + a ring of cameras = every wing movement rebuilt in 3D. In the past year alone they recorded over 10,000 flights.'},
+      {t:'Tiny helmet cameras strapped onto the birds', ok:false, fb:'Too heavy — a camera on the head would change how the bird flies. The markers weigh almost nothing.'},
+      {t:'They train the birds to fly more slowly', ok:false, fb:'Nobody slows a bird down — instead, high-speed cameras catch what the eye cannot.'},
+    ]}));
+  bq.appendChild(choiceBlock({
+    q:`Why do they want to understand bird flight in such detail?`,
+    choices:[
+      {t:'To teach drones to fly safely through cluttered spaces', ok:true, fb:'✅ Right — birds thread branches and gaps effortlessly; our best drones cannot. Steal the birds\u2019 tricks (they use visual information to guide flight) and you get drones that can fly safely where we currently can\u2019t.'},
+      {t:'To build a passenger plane shaped like a bird', ok:false, fb:'Not quite — the goal is the birds\u2019 control software, not their body shape.'},
+      {t:'To train hawks for deliveries', ok:false, fb:'The Harris\u2019s hawks would unionize. The point is the science — how flight control actually works.'},
+    ]}));
+  drawR();
+  return w;
+};
+function initRocket(){ if(cvRocketInit) return; cvRocketInit=true; if(window.__rocketRedraw) window.__rocketRedraw(); }
+let cvRocketInit=false;
+let bernInit=false;
+function initBernoulli(){
+  if(bernInit) return; bernInit=true;
+  const cv=document.getElementById('bernCanvas'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  function fit(){ cv.width=cv.clientWidth*2; cv.height=520; }
+  fit(); window.addEventListener('resize',fit);
+  function topY(t){ return 0.50 - 0.15*Math.sin(Math.PI*t) - 0.02*t; }
+  function botY(t){ return 0.50 + 0.02*Math.sin(Math.PI*t) + 0.03*t; }
+  function pathY(px, frac, above, W, H){
+    const base = above ? H*0.10 + frac*H*0.20 : H*0.64 + frac*H*0.26;
+    const t=(px/W-0.16)/0.68;
+    if(t>0&&t<1){
+      const bump=Math.sin(Math.PI*t);
+      if(above){ const ty=topY(t)*H; if(base>ty) return ty+(base-ty)*(1-0.6*bump); }
+      else { const by=botY(t)*H; if(by>base) return base+(by-base)*(0.4*bump); }
+    }
+    return base;
+  }
+  const dots=[];
+  for(let i=0;i<80;i++) dots.push({x:Math.random(), y:Math.random()});
+  function tick(){
+    const W=cv.width, H=cv.height;
+    if(W>0){
+      ctx.clearRect(0,0,W,H);
+      ctx.lineWidth=2;
+      for(let l=0;l<4;l++){
+        ctx.strokeStyle='rgba(60,110,160,.30)';
+        ctx.beginPath();
+        for(let px=0;px<=W;px+=10){ const y=pathY(px,l/4,true,W,H); px===0?ctx.moveTo(px,y):ctx.lineTo(px,y); }
+        ctx.stroke();
+        ctx.beginPath();
+        for(let px=0;px<=W;px+=10){ const y=pathY(px,l/4,false,W,H); px===0?ctx.moveTo(px,y):ctx.lineTo(px,y); }
+        ctx.stroke();
+      }
+      ctx.fillStyle='#c8b78a'; ctx.strokeStyle='#6b5d3f'; ctx.lineWidth=3;
+      ctx.beginPath();
+      for(let tt=0;tt<=1;tt+=0.03){ const px=(0.16+0.68*tt)*W, y=topY(tt)*H; tt===0?ctx.moveTo(px,y):ctx.lineTo(px,y); }
+      for(let tt=1;tt>=0;tt-=0.03){ ctx.lineTo((0.16+0.68*tt)*W, botY(tt)*H); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      dots.forEach(d=>{
+        const above=d.y<0.5;
+        d.x += above? 0.0042 : 0.0022;
+        if(d.x>1){ d.x=0; d.y=Math.random(); }
+        const frac = above? Math.min(0.999,d.y/0.5) : Math.min(0.999,(d.y-0.5)/0.5);
+        const py = pathY(d.x*W, frac, above, W, H);
+        ctx.fillStyle = above? 'rgba(200,80,30,.9)':'rgba(40,90,160,.9)';
+        ctx.beginPath(); ctx.arc(d.x*W, py, 3.4, 0, 7); ctx.fill();
+      });
+      ctx.fillStyle='#274c77'; ctx.font='bold 22px Georgia'; ctx.textAlign='left';
+      ctx.fillText('FAST → lower pressure', W*0.02, H*0.07);
+      ctx.fillText('SLOW → higher pressure', W*0.02, H*0.97);
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+/* ---------- CH 7: REVIEW ---------- */
+BUILDERS.review = () => {
+  const w = el(`<div class="chapter" id="ch-review" data-pal="review"></div>`);
+  w.innerHTML = `
+    <div class="stamprow"><span class="stamp">Chapter 7</span></div>
+    <h2>Review: The Whole Story</h2>
+    <div class="years">One timeline, one quiz — then your logbook is complete</div>
+    <p class="prose"><b>Part 1 — rebuild the timeline.</b> Six moments from today's story.
+    Click them onto the timeline in chronological order, oldest first:</p>
+    <div class="orderrow" id="tlrow"></div>
+    <div class="feedback" id="tlfb" style="max-width:820px;margin-left:auto;margin-right:auto;"></div>
+    <p class="prose" style="margin-top:18px;"><b>Part 2 — how does it fly?</b> Match each machine to the physics it rides on.
+    Click a machine, then click its mechanism:</p>
+    <div class="pairgrid" id="pairs"></div>
+    <div class="feedback" id="pairfb" style="max-width:820px;margin-left:auto;margin-right:auto;"></div>
+    <p class="prose" style="margin-top:18px;"><b>Part 3 — last questions.</b> Some you click, some you SAY out loud:</p>
+    <div id="extraq"></div>
+    <div style="text-align:center;"><button class="simctl" id="viewlog" style="display:none;font-family:inherit;font-size:15px;padding:10px 22px;background:var(--sky);color:#fff;border:none;border-radius:8px;cursor:pointer;">📖 Review my complete logbook</button></div>
+    <div class="logline"></div>`;
+
+  /* timeline ordering — six events */
+  const EVENTS=[
+    {icon:'🦇', name:'Bats — the first mammals learn to fly', when:'~50 million years ago'},
+    {icon:'⛪', name:'Eilmer of Malmesbury glides 200 m', when:'~1010 CE'},
+    {icon:'🎈', name:'First humans fly — Montgolfier balloon', when:'1783'},
+    {icon:'🛩', name:'Wright Flyer — 12 seconds of control', when:'1903'},
+    {icon:'🔥', name:'Hindenburg fire ends the airship age', when:'1937'},
+    {icon:'🌙', name:'Apollo 11 — first Moon landing', when:'1969'},
+  ];
+  const correct=[0,1,2,3,4,5];
+  const disp=[2,0,4,1,5,3];
+  let next=0;
+  const row=w.querySelector('#tlrow'), tfb=w.querySelector('#tlfb');
+  disp.forEach(ix=>{
+    const e=EVENTS[ix];
+    const card=el(`<div class="ordercard" data-ix="${ix}" style="width:170px;"><span class="big">${e.icon}</span>${e.name}<span class="slot"></span></div>`);
+    card.onclick=()=>{
+      if(card.dataset.done) return;
+      if(ix===correct[next]){
+        card.dataset.done='1'; card.classList.remove('picked');
+        card.querySelector('.slot').textContent=`${e.when}`;
+        next++;
+        if(next===6){
+          tfb.className='feedback show good';
+          tfb.innerHTML='<b>Timeline complete!</b> From the first flying mammals to the Moon — the whole human part of this story fits in less than 200 years.';
+          checkAll();
+        }
+      } else {
+        card.classList.add('picked'); tfb.className='feedback show bad';
+        tfb.textContent='Not yet — think about which came first. (Un-picking…)';
+        setTimeout(()=>card.classList.remove('picked'),700);
+      }
+    };
+    row.appendChild(card);
+  });
+
+  /* matching quiz */
+  const VEH=[
+    {id:'balloon', t:'🎈 Hot-air balloon'},
+    {id:'dirig', t:'🛸 Dirigible (airship)'},
+    {id:'plane', t:'🛩 Airplane'},
+    {id:'heli', t:'🚁 Helicopter'},
+    {id:'rocket', t:'🚀 Rocket'},
+  ];
+  const MECH=[
+    {id:'balloon', t:'Heats the air inside — hot air is lighter than the cold air it pushes aside, so it floats up'},
+    {id:'dirig', t:'Carries a light gas (hydrogen or helium) — the gas is lighter than the air it pushes aside, so it floats'},
+    {id:'plane', t:'Wings push air down while moving fast — the air pushes the wings up'},
+    {id:'heli', t:'Spinning rotors push air straight down — the air pushes it up (that\u2019s why it can hover)'},
+    {id:'rocket', t:'Throws its own gas downward at huge speed — needs no air at all'},
+  ];
+  let selVeh=null, matched=0;
+  const pg=w.querySelector('#pairs'), pfb=w.querySelector('#pairfb');
+  [...VEH.map(v=>({...v,kind:'veh'})), ...MECH.map(m=>({...m,kind:'mch'}))].sort((a,b)=> (a.kind===b.kind)? a.t.localeCompare(b.t) : (a.kind==='veh'?-1:1)).forEach(item=>{
+    const p=el(`<div class="pair ${item.kind==='veh'?'veh':''}" data-id="${item.id}" data-kind="${item.kind}">${item.t}</div>`);
+    p.onclick=()=>{
+      if(p.classList.contains('matched')) return;
+      if(item.kind==='veh'){
+        pg.querySelectorAll('.pair').forEach(x=>x.classList.remove('sel'));
+        p.classList.add('sel'); selVeh=item.id;
+      } else if(selVeh){
+        const vp=pg.querySelector(`.pair[data-id="${selVeh}"][data-kind="veh"]`);
+        if(item.id===selVeh){
+          p.classList.add('matched'); vp.classList.add('matched');
+          pg.querySelectorAll('.pair').forEach(x=>x.classList.remove('sel'));
+          selVeh=null; matched++;
+          pfb.className='feedback show good';
+          pfb.textContent = matched===5
+            ? 'ALL MATCHED! Notice the two floaters (balloon, dirigible) use the same physics with different tricks: one heats air, one carries light gas.'
+            : `${matched} of 5 matched. Keep going!`;
+          if(matched===5){ celebrate(); checkAll(); }
+        } else {
+          p.classList.add('wrongpick'); setTimeout(()=>p.classList.remove('wrongpick'),450);
+          pfb.className='feedback show bad';
+          pfb.textContent='Hmm — does that machine really work that way? Try again.';
+        }
+      } else {
+        pfb.className='feedback show info'; pfb.textContent='Pick a MACHINE first (left side), then its mechanism.';
+      }
+    };
+    pg.appendChild(p);
+  });
+
+  /* extra questions: 2 multiple choice + 2 open-ended */
+  const eq=w.querySelector('#extraq');
+  eq.appendChild(choiceBlock({
+    q:`The Montgolfiers burned wool and even old shoes for extra smoke, sure that smoke lifted the balloon. What actually did the lifting?`,
+    choices:[
+      {t:'The heat — hot air inside is lighter than the cold air outside, and the cold air pushes it up', ok:true, fb:'✅ Heat, not smoke. The brothers flew passengers on a machine whose engine they misunderstood — and it worked anyway.'},
+      {t:'A special gas that burning things release into the air', ok:false, fb:'That was the Montgolfiers\u2019 own theory — "Montgolfier gas". It cost them years of smoky fires. The 1785 experiments said otherwise.'},
+      {t:'The ash left behind by the burning fuel', ok:false, fb:'Ash stays in the fire. It never enters the balloon at all.'},
+    ]}));
+  eq.appendChild(choiceBlock({
+    q:`Why did the Hindenburg burn while American airships of the same era did not?`,
+    choices:[
+      {t:'Hydrogen burns; helium cannot catch fire — and Germany could not buy helium', ok:true, fb:'✅ Exactly. The USA kept helium for itself and refused to sell to Nazi Germany. American airships flew on helium for decades without one fire.'},
+      {t:'German airships flew higher, where the air is thinner and fires start easily', ok:false, fb:'Altitude doesn\u2019t start fires — sparks and flammable gas do. The Graf Zeppelin crossed the world at similar heights without burning.'},
+      {t:'American airships simply had better luck', ok:false, fb:'Luck has nothing to do with it — you cannot set fire to helium, no matter how unlucky you are. Chemistry beats luck.'},
+    ]}));
+  eq.appendChild(openBlock(
+    `In your own words: why can't a hot-air balloon choose where it goes — and what invention fixed that problem?`,
+    `A balloon can only make itself rise or sink; at every height, the wind decides the direction. The fix was the dirigible: an engine and a rudder to steer — a balloon that could choose its own path.`));
+  eq.appendChild(openBlock(
+    `Which moment from today's whole story would you most want to have watched live — and why?`,
+    `There is no wrong answer here — any moment with a reason gets full marks. (For the record: watching the Annonay balloon rise in front of the whole town in 1783 would be hard to beat — the moment the sky stopped being empty.)`));
+
+  function checkAll(){
+    if(next===6 && matched===5){
+      showLog(`<b>The empty sky lasted 3.8 billion years.</b> Humans filled it in less than two centuries — by failing off towers, tricking gravity with a paper bag, betting on a dangerous gas, learning to steer, learning to push, and finally leaving the air behind. <b>Your logbook is complete — eight chapters, one sky conquered.</b>`, 'review');
+      celebrate();
+      document.getElementById('viewlog').style.display='inline-block';
+    }
+  }
+  w.querySelector('#viewlog').onclick=()=>document.getElementById('logdrawer').classList.add('open');
+  return w;
+};
+
+/* ============ BOOT ============ */
+CH.forEach(c=>{ main.appendChild(BUILDERS[c.id]()); });
+renderTabs();
+document.getElementById('logtotal').textContent = CH.length;
+showChapter('sky');
+
+</script>
+</body>
+</html>
